@@ -1,0 +1,2572 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#6d28d9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OTP" />
+  <meta name="description" content="OTP — Orlando Trip Planner. Planejador inteligente da família para Disney, Universal e Epic Universe em Orlando." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>OTP · Orlando Trip Planner</title>
+  <style>
+    /* ===== Design tokens ===== */
+    :root {
+      --bg: #07091a;
+      --bg-2: #11163a;
+      --surface: rgba(28, 34, 72, 0.78);
+      --surface-2: rgba(40, 46, 96, 0.85);
+      --surface-3: rgba(52, 58, 116, 0.6);
+      --glass-border: rgba(167, 139, 250, 0.18);
+      --border: rgba(140, 130, 220, 0.18);
+      --text: #f5f7ff;
+      --text-dim: #b4bcde;
+      --text-mute: #8089b3;
+      --primary: #8b5cf6;
+      --primary-2: #a78bfa;
+      --accent: #f472b6;
+      --accent-2: #fb7185;
+      --gold: #fcd34d;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --ring: rgba(167, 139, 250, 0.35);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.18);
+      --shadow: 0 14px 44px rgba(7, 5, 30, 0.55);
+      --shadow-glow: 0 10px 40px rgba(139, 92, 246, 0.30);
+      --radius: 16px;
+      --radius-lg: 22px;
+      --radius-xl: 28px;
+      --nav-height: 72px;
+      --header-height: 60px;
+      --container: 760px;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1100px 700px at 12% -10%, #3b1d8c 0%, transparent 55%),
+        radial-gradient(900px 520px at 110% 8%, #5a1a73 0%, transparent 50%),
+        radial-gradient(700px 500px at 50% 120%, #1a2466 0%, transparent 60%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      letter-spacing: -0.005em;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    a { color: var(--primary-2); }
+    button { font: inherit; color: inherit; }
+    input, select, textarea { font: inherit; color: inherit; }
+
+    /* ===== Utility ===== */
+    .hidden { display: none !important; }
+    .screen { padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); max-width: var(--container); margin: 0 auto; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .between { justify-content: space-between; }
+    .muted { color: var(--text-dim); }
+    .tiny { font-size: 12px; color: var(--text-mute); }
+    .center { text-align: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; background: var(--surface-2);
+      font-size: 11px; color: var(--text-dim); border: 1px solid var(--border);
+      white-space: nowrap; font-weight: 600; letter-spacing: 0.2px;
+      backdrop-filter: blur(6px);
+    }
+    /* Brand mark */
+    .otp-mark {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 800; letter-spacing: 0.4px;
+    }
+    .otp-mark .otp-logo {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+      font-size: 14px; font-weight: 900; color: white;
+    }
+    .otp-mark .otp-logo.lg {
+      width: 56px; height: 56px; border-radius: 16px; font-size: 24px;
+    }
+    .badge.accent { background: rgba(244, 114, 182, 0.15); color: #f9a8d4; border-color: rgba(244, 114, 182, 0.35); }
+    .badge.ll { background: rgba(251, 191, 36, 0.15); color: #fcd34d; border-color: rgba(251, 191, 36, 0.35); }
+    .badge.thrill { background: rgba(248, 113, 113, 0.15); color: #fca5a5; border-color: rgba(248, 113, 113, 0.35); }
+    .badge.family { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.35); }
+    .badge.kids { background: rgba(96, 165, 250, 0.15); color: #93c5fd; border-color: rgba(96, 165, 250, 0.35); }
+    .badge.show { background: rgba(167, 139, 250, 0.15); color: #c4b5fd; border-color: rgba(167, 139, 250, 0.35); }
+
+    /* ===== Buttons ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 20px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      font-weight: 600; font-size: 15px; min-height: 48px;
+      backdrop-filter: blur(10px);
+      transition: transform 0.08s ease, background 0.18s ease, border 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn:hover { border-color: rgba(167, 139, 250, 0.5); }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      border-color: transparent; color: white;
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.40), inset 0 1px 0 rgba(255,255,255,0.15);
+    }
+    .btn.primary:hover { box-shadow: 0 10px 28px rgba(139, 92, 246, 0.55), inset 0 1px 0 rgba(255,255,255,0.2); }
+    .btn.ghost { background: rgba(255,255,255,0.04); border-color: var(--border); }
+    .btn.ghost:hover { border-color: var(--primary); background: rgba(139, 92, 246, 0.1); }
+    .btn.small { padding: 9px 14px; font-size: 13px; border-radius: 10px; min-height: 36px; }
+    .btn.block { width: 100%; }
+    .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+    .btn.icon-left { padding-left: 16px; }
+
+    /* ===== Inputs ===== */
+    .input, .select, .textarea {
+      width: 100%; padding: 14px 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); border-radius: 14px; outline: none;
+      font-size: 15px; min-height: 50px;
+      backdrop-filter: blur(10px);
+      transition: border 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .input::placeholder { color: var(--text-mute); }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 4px var(--ring);
+      background: rgba(40, 46, 96, 0.95);
+    }
+    label.field { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-dim); }
+    label.field > span.lab { color: var(--text); font-weight: 600; font-size: 14px; }
+    label.field > span.hint { color: var(--text-mute); font-size: 12px; font-weight: 400; }
+
+    /* Checkboxes as chips */
+    .chipbox { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chipbox label {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 14px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      cursor: pointer; font-size: 14px; user-select: none; min-height: 40px;
+      backdrop-filter: blur(8px);
+      transition: all 0.15s ease;
+    }
+    .chipbox label:hover { border-color: rgba(167, 139, 250, 0.45); }
+    .chipbox input { display: none; }
+    .chipbox input:checked + span { color: white; }
+    .chipbox label:has(input:checked) {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-color: transparent;
+      color: white;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+    }
+
+    /* Radio segmented */
+    .seg {
+      display: flex; gap: 0; padding: 5px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      backdrop-filter: blur(10px);
+    }
+    .seg label {
+      flex: 1; text-align: center; padding: 10px 8px; border-radius: 10px;
+      cursor: pointer; font-size: 13px; color: var(--text-dim); font-weight: 600;
+      transition: background 0.18s ease, color 0.18s ease;
+      min-height: 40px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .seg input { display: none; }
+    .seg label:has(input:checked) {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-sm);
+    }
+    .card.glow {
+      box-shadow: var(--shadow-glow), var(--shadow);
+      border-color: rgba(167, 139, 250, 0.35);
+      background: linear-gradient(160deg, rgba(56, 36, 122, 0.55), rgba(28, 34, 72, 0.78));
+    }
+    .card.hero {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.20), rgba(244, 114, 182, 0.15));
+      border-color: rgba(167, 139, 250, 0.30);
+    }
+
+    /* ===== Onboarding ===== */
+    #onboarding {
+      position: fixed; inset: 0;
+      overflow-y: auto;
+      padding-bottom: 140px;
+    }
+    .ob-header {
+      position: sticky; top: 0; z-index: 5;
+      padding: 16px 18px 14px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: linear-gradient(to bottom, rgba(7, 9, 26, 0.95) 80%, rgba(7, 9, 26, 0.6));
+      max-width: var(--container); margin: 0 auto;
+    }
+    .progress {
+      height: 8px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .progress > span {
+      display: block; height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      box-shadow: 0 0 12px rgba(167, 139, 250, 0.6);
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .ob-step { display: none; animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .ob-step.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+    .ob-title { font-size: 26px; font-weight: 800; margin: 4px 0 6px; letter-spacing: -0.01em; line-height: 1.15; }
+    .ob-sub { color: var(--text-dim); margin: 0 0 22px; font-size: 15px; line-height: 1.55; }
+    .ob-actions {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--bg) 70%, transparent);
+      display: flex; gap: 12px;
+      max-width: var(--container); margin: 0 auto;
+      backdrop-filter: blur(8px);
+    }
+    .ob-actions .btn { flex: 1; }
+    .ob-actions .btn.primary { flex: 2; }
+
+    /* Profile card (onboarding) */
+    .profile-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-sm);
+    }
+    .profile-card h4 { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+    .profile-card .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Welcome / hero feature */
+    .welcome-hero {
+      text-align: center;
+      padding: 28px 14px 18px;
+    }
+    .welcome-hero .otp-logo.lg {
+      margin: 0 auto 16px;
+      animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .welcome-hero h1 {
+      font-size: 32px; font-weight: 800; margin: 0 0 4px;
+      letter-spacing: -0.02em; line-height: 1.05;
+      background: linear-gradient(135deg, #ffffff, #d8d3ff 60%, #f9a8d4);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .welcome-hero .tagline {
+      color: var(--text-dim); font-size: 15px; margin: 0 0 22px;
+    }
+    .feature-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      text-align: left; margin-bottom: 20px;
+    }
+    .feat {
+      padding: 14px 12px; border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      transition: transform 0.15s ease, border-color 0.18s ease;
+    }
+    .feat:hover { transform: translateY(-2px); border-color: rgba(167, 139, 250, 0.4); }
+    .feat .ico { font-size: 22px; margin-bottom: 6px; display: block; }
+    .feat .nm { font-weight: 700; font-size: 13px; }
+    .feat .ds { font-size: 11px; color: var(--text-mute); margin-top: 2px; line-height: 1.4; }
+
+    /* ===== App shell ===== */
+    #app { display: none; padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom)); min-height: 100vh; }
+    .appbar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px; height: var(--header-height);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: linear-gradient(to bottom, rgba(7, 9, 26, 0.85), rgba(7, 9, 26, 0.5));
+      border-bottom: 1px solid var(--glass-border);
+      max-width: var(--container); margin: 0 auto;
+    }
+    .appbar .title {
+      font-weight: 800; font-size: 15px; letter-spacing: 0.2px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .appbar .title .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: 0 0 8px rgba(167, 139, 250, 0.7);
+    }
+    .appbar .actions { display: flex; gap: 8px; }
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border); cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.18s ease;
+      font-size: 16px;
+    }
+    .icon-btn:hover { border-color: var(--primary); background: rgba(139, 92, 246, 0.15); transform: translateY(-1px); }
+    .profile-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 13px; cursor: pointer; font-weight: 600;
+      backdrop-filter: blur(10px);
+      transition: all 0.18s ease;
+      max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .profile-pill:hover { border-color: var(--primary); }
+
+    /* ===== Bottom nav ===== */
+    nav.tabs {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: rgba(7, 9, 26, 0.92);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--glass-border);
+      padding: 6px 0 env(safe-area-inset-bottom);
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.4);
+    }
+    nav.tabs button {
+      background: transparent; border: 0; color: var(--text-mute);
+      padding: 10px 0 8px; cursor: pointer; min-height: 56px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600;
+      transition: color 0.15s ease, transform 0.08s ease;
+      position: relative;
+    }
+    nav.tabs button:active { transform: scale(0.92); }
+    nav.tabs button.active { color: var(--primary-2); }
+    nav.tabs button.active::before {
+      content: ""; position: absolute; top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 28px; height: 3px; border-radius: 0 0 3px 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      box-shadow: 0 0 10px rgba(167, 139, 250, 0.6);
+    }
+    nav.tabs button svg { width: 22px; height: 22px; }
+
+    /* ===== Home dashboard ===== */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.15s ease, border-color 0.18s ease;
+    }
+    .kpi:hover { transform: translateY(-2px); border-color: rgba(167, 139, 250, 0.4); }
+    .kpi .val { font-size: 26px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+    .kpi .lab { font-size: 11px; color: var(--text-dim); margin-top: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .countdown-big {
+      font-size: 44px; font-weight: 900;
+      line-height: 1; letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 30%, #d8d3ff 70%, #f9a8d4);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    .day-card { position: relative; overflow: hidden; }
+    .day-card::before {
+      content: ""; position: absolute; inset: 0; opacity: 0.18;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      pointer-events: none;
+    }
+
+    /* ===== Park cards ===== */
+    .park-card {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--border);
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: all 0.18s ease;
+      position: relative; overflow: hidden;
+    }
+    .park-card::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 4px; background: var(--park-accent, var(--primary));
+      transition: width 0.18s ease;
+    }
+    .park-card:active { transform: scale(0.995); }
+    .park-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .park-card.selected::before { width: 6px; }
+    .park-card.selected { border-color: var(--primary); background: rgba(139, 92, 246, 0.1); }
+    .park-emoji { font-size: 32px; flex-shrink: 0; }
+    .park-name { font-weight: 700; font-size: 15px; }
+    .park-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+    .park-arrow { color: var(--text-mute); font-size: 20px; }
+
+    /* ===== Attraction list ===== */
+    .attr {
+      display: flex; gap: 12px; padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer; transition: background 0.12s ease;
+    }
+    .attr:hover { background: rgba(139, 92, 246, 0.06); }
+    .attr:last-child { border-bottom: 0; }
+    .attr .meta { flex: 1; min-width: 0; }
+    .attr .name { font-weight: 600; font-size: 15px; line-height: 1.3; }
+    .attr .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .attr .actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+    .attr.done { opacity: 0.5; }
+    .attr.done .name { text-decoration: line-through; }
+    .star-btn {
+      background: var(--surface); border: 1px solid var(--border); width: 36px; height: 36px;
+      border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--text-mute);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .star-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .star-btn.on { color: var(--gold); border-color: var(--gold); background: rgba(252, 211, 77, 0.12); }
+
+    /* ===== Itinerary ===== */
+    .day-block {
+      margin-bottom: 20px; padding: 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+    }
+    .day-head {
+      display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.22), transparent);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .day-head strong { font-size: 15px; }
+    .time-slot {
+      display: grid; grid-template-columns: 64px 1fr; gap: 14px;
+      padding: 12px 4px; border-bottom: 1px dashed var(--border);
+      align-items: start;
+    }
+    .time-slot:last-child { border-bottom: 0; }
+    .time-slot .t {
+      font-weight: 800; color: var(--primary-2); font-size: 13px;
+      padding: 6px 8px; background: rgba(139, 92, 246, 0.1);
+      border-radius: 8px; text-align: center;
+      letter-spacing: 0.2px;
+    }
+    .time-slot .activity { font-size: 14px; line-height: 1.4; }
+    .time-slot .activity strong { font-weight: 700; }
+    .time-slot .activity .sub { color: var(--text-dim); font-size: 12px; margin-top: 4px; }
+
+    /* ===== Map ===== */
+    .mini-map {
+      position: relative;
+      width: 100%; aspect-ratio: 1.35;
+      background: linear-gradient(135deg, #1b2142, #241654);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .mini-map svg { width: 100%; height: 100%; }
+    .map-pin {
+      position: absolute; transform: translate(-50%, -100%);
+      font-size: 22px; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+      cursor: pointer;
+    }
+    .map-pin.me {
+      font-size: 18px; color: #60a5fa;
+      animation: pulse 1.6s ease-out infinite;
+    }
+    @keyframes pulse {
+      0% { filter: drop-shadow(0 0 0 rgba(96, 165, 250, 0.6)); }
+      50% { filter: drop-shadow(0 0 12px rgba(96, 165, 250, 0.9)); }
+      100% { filter: drop-shadow(0 0 0 rgba(96, 165, 250, 0.6)); }
+    }
+
+    /* ===== Modal ===== */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 30;
+      background: rgba(2, 4, 12, 0.78);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: flex-end;
+      animation: fade 0.22s ease;
+    }
+    .modal {
+      width: 100%; max-width: var(--container); margin: 0 auto;
+      background: linear-gradient(180deg, #1a1f44, #11163a);
+      border-top: 1px solid var(--glass-border);
+      border-radius: 24px 24px 0 0;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px 22px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+      animation: slideUp 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+    .modal .close {
+      float: right; background: var(--surface); border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px; height: 36px; border-radius: 50%;
+      font-size: 20px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .modal .close:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* ===== Toast ===== */
+    #toast {
+      position: fixed; left: 50%; bottom: calc(var(--nav-height) + 24px);
+      transform: translateX(-50%) translateY(8px);
+      background: linear-gradient(135deg, var(--surface-2), var(--surface));
+      color: white;
+      padding: 12px 20px; border-radius: 999px; font-size: 14px; font-weight: 600;
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      opacity: 0; transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 40; pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== Splash ===== */
+    #splash {
+      position: fixed; inset: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at center, #3b1d8c 0%, #1a0d4a 50%, #07091a 100%);
+      animation: fade 0.25s ease;
+    }
+    #splash .bubble {
+      text-align: center;
+      animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #splash .splash-logo {
+      width: 92px; height: 92px; border-radius: 24px;
+      margin: 0 auto 18px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 38px; font-weight: 900; color: white; letter-spacing: -0.04em;
+      box-shadow: 0 14px 50px rgba(167, 139, 250, 0.55), inset 0 1px 0 rgba(255,255,255,0.25);
+      animation: bob 2.5s ease-in-out infinite;
+    }
+    #splash .splash-name {
+      font-weight: 800; font-size: 22px; letter-spacing: -0.01em;
+      background: linear-gradient(135deg, #ffffff, #d8d3ff 60%, #f9a8d4);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    #splash .splash-sub { color: var(--text-mute); font-size: 13px; margin-top: 6px; }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+    /* ===== GPS banner ===== */
+    .gps-bar {
+      position: sticky; top: var(--header-height); z-index: 9;
+      padding: 10px 18px;
+      background: linear-gradient(to right, rgba(40, 46, 96, 0.85), rgba(28, 34, 72, 0.78));
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--glass-border);
+      font-size: 12px; color: var(--text-dim); font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: var(--container); margin: 0 auto;
+      gap: 12px;
+    }
+    .gps-bar.on { color: #6ee7b7; }
+    .gps-bar.on::before { content: ""; }
+
+    /* ===== Empty state ===== */
+    .empty {
+      text-align: center; padding: 40px 20px;
+      color: var(--text-mute);
+    }
+    .empty .ico { font-size: 56px; margin-bottom: 14px; opacity: 0.5; display: block; }
+    .empty h4 { font-size: 17px; color: var(--text); margin: 0 0 6px; font-weight: 700; }
+    .empty p { font-size: 14px; margin: 0; }
+
+    /* ===== Section heading ===== */
+    .section-h {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 6px 4px 12px; gap: 10px;
+    }
+    .section-h .lbl { font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-dim); }
+
+    /* ===== Responsive ===== */
+    @media (min-width: 720px) {
+      :root { --container: 760px; }
+      body { font-size: 16px; }
+      .feature-grid { grid-template-columns: repeat(4, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+      .countdown-big { font-size: 56px; }
+      .ob-title { font-size: 30px; }
+      .welcome-hero h1 { font-size: 38px; }
+    }
+    @media (min-width: 960px) {
+      :root { --container: 920px; }
+      .screen { padding: 28px 24px calc(28px + env(safe-area-inset-bottom)); }
+      .park-card { padding: 18px; }
+    }
+    @media (min-width: 1100px) {
+      :root { --container: 1040px; }
+      body {
+        background:
+          radial-gradient(1400px 800px at 8% -10%, #3b1d8c 0%, transparent 55%),
+          radial-gradient(1100px 600px at 110% 8%, #5a1a73 0%, transparent 50%),
+          radial-gradient(700px 500px at 50% 120%, #1a2466 0%, transparent 60%),
+          var(--bg);
+      }
+    }
+    @media (max-width: 360px) {
+      .ob-title { font-size: 22px; }
+      .countdown-big { font-size: 36px; }
+      .feature-grid { grid-template-columns: 1fr 1fr; }
+      .ob-actions .btn { padding: 12px 14px; font-size: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== Splash ===== -->
+  <div id="splash">
+    <div class="bubble">
+      <div class="splash-logo">OTP</div>
+      <div class="splash-name">Orlando Trip Planner</div>
+      <div class="splash-sub">Sua viagem mágica, organizada ✨</div>
+    </div>
+  </div>
+
+  <!-- ===== Onboarding ===== -->
+  <section id="onboarding" class="hidden">
+    <div class="ob-header">
+      <div class="row between">
+        <div class="otp-mark">
+          <span class="otp-logo">OTP</span>
+          <span><span id="ob-langflag">🇧🇷</span> <span data-t="onboardingTitle">Vamos planejar sua viagem</span></span>
+        </div>
+        <div class="tiny" id="ob-stepcount">1 / 8</div>
+      </div>
+      <div class="progress" style="margin-top: 12px;"><span id="ob-progress" style="width: 12.5%"></span></div>
+    </div>
+
+    <div class="screen">
+
+      <!-- Step 1: Welcome -->
+      <div class="ob-step active" data-step="1">
+        <div class="welcome-hero">
+          <div class="otp-logo lg">OTP</div>
+          <h1 data-t="welcomeTitle">Bem-vindo ao OTP</h1>
+          <p class="tagline" data-t="welcomeSub">Seu planejador inteligente da Disney, Universal e Epic Universe — feito pra família inteira.</p>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feat">
+            <span class="ico">🏰</span>
+            <div class="nm" data-t="featParks">7 parques</div>
+            <div class="ds" data-t="featParksD">Disney + Universal + Epic Universe</div>
+          </div>
+          <div class="feat">
+            <span class="ico">👨‍👩‍👧‍👦</span>
+            <div class="nm" data-t="featProfiles">Vários perfis</div>
+            <div class="ds" data-t="featProfilesD">Cada pessoa com altura e gosto</div>
+          </div>
+          <div class="feat">
+            <span class="ico">🪄</span>
+            <div class="nm" data-t="featSmart">Roteiro automático</div>
+            <div class="ds" data-t="featSmartD">Distribui atrações por dia</div>
+          </div>
+          <div class="feat">
+            <span class="ico">📍</span>
+            <div class="nm" data-t="featGps">GPS embutido</div>
+            <div class="ds" data-t="featGpsD">Mostra o parque mais próximo</div>
+          </div>
+        </div>
+
+        <div class="card hero" style="text-align:center;">
+          <div style="font-size:14px; font-weight:600;" data-t="welcomeStartCue">Vamos começar escolhendo o idioma 👇</div>
+          <div class="row" style="justify-content:center; gap:10px; margin-top:14px; flex-wrap: wrap;">
+            <button class="btn primary" data-pick-lang="pt" style="min-width:200px;">🇧🇷 Português (Brasil)</button>
+            <button class="btn ghost" data-pick-lang="en" style="min-width:200px;">🇺🇸 English</button>
+          </div>
+        </div>
+
+        <p class="tiny muted center" style="margin-top:18px;" data-t="welcomeNote">Tudo fica salvo no seu celular. Nada é enviado pra internet.</p>
+      </div>
+
+      <!-- Step 2: Trip dates -->
+      <div class="ob-step" data-step="2">
+        <div style="font-size:38px;margin-bottom:6px;">📅</div>
+        <h2 class="ob-title" data-t="stepTripTitle">Datas da viagem</h2>
+        <p class="ob-sub" data-t="stepTripSub">Para montar seu roteiro por dia.</p>
+        <div class="stack">
+          <label class="field"><span class="lab" data-t="arrive">Chegada</span>
+            <input class="input" type="date" id="f-arrive" />
+          </label>
+          <label class="field"><span class="lab" data-t="depart">Saída</span>
+            <input class="input" type="date" id="f-depart" />
+          </label>
+          <div class="card hero" id="days-preview" style="display:none">
+            <div class="row between">
+              <span data-t="tripDaysLab">Dias totais:</span>
+              <strong id="days-total" style="font-size:20px;">—</strong>
+            </div>
+          </div>
+          <label class="field"><span class="lab" data-t="parkDays">Dias de parque</span>
+            <span class="hint" data-t="parkDaysHint">Quantos dias da viagem vocês vão entrar nos parques</span>
+            <input class="input" type="number" id="f-parkdays" min="1" max="30" inputmode="numeric" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Step 3: Group -->
+      <div class="ob-step" data-step="3">
+        <div style="font-size:38px;margin-bottom:6px;">👨‍👩‍👧‍👦</div>
+        <h2 class="ob-title" data-t="stepGroupTitle">Quem vai na viagem?</h2>
+        <p class="ob-sub" data-t="stepGroupSub">Quantas pessoas no total e quantas crianças.</p>
+        <div class="stack">
+          <label class="field"><span class="lab" data-t="totalPeople">Total de pessoas</span>
+            <input class="input" type="number" id="f-total" min="1" max="20" inputmode="numeric" />
+          </label>
+          <label class="field"><span class="lab" data-t="numKids">Quantas crianças (menores de 12)</span>
+            <input class="input" type="number" id="f-kids" min="0" max="20" inputmode="numeric" value="0" />
+          </label>
+          <div class="tiny muted" data-t="groupHint">Na próxima etapa você cria um perfil pra cada pessoa (com altura e preferências).</div>
+        </div>
+      </div>
+
+      <!-- Step 4: Profiles -->
+      <div class="ob-step" data-step="4">
+        <div style="font-size:38px;margin-bottom:6px;">🧑‍🎤</div>
+        <h2 class="ob-title" data-t="stepProfilesTitle">Perfis do grupo</h2>
+        <p class="ob-sub" data-t="stepProfilesSub">Cada pessoa escolhe o que curte. O app usa isso pra filtrar atrações por altura e gosto.</p>
+        <div id="profiles-container"></div>
+        <button class="btn ghost block" id="add-profile"><span data-t="addProfile">+ Adicionar pessoa</span></button>
+      </div>
+
+      <!-- Step 5: Parks -->
+      <div class="ob-step" data-step="5">
+        <div style="font-size:38px;margin-bottom:6px;">🎢</div>
+        <h2 class="ob-title" data-t="stepParksTitle">Quais parques vocês vão visitar?</h2>
+        <p class="ob-sub" data-t="stepParksSub">Marque pelo menos um. O roteiro só mostra o que você selecionar.</p>
+        <div class="chipbox" id="parks-pick"></div>
+        <div class="card" style="margin-top:16px; background: rgba(252, 211, 77, 0.08); border-color: rgba(252, 211, 77, 0.25);">
+          <div style="font-size:13px;"><strong>💡 <span data-t="parksTipLab">Dica:</span></strong> <span class="muted" data-t="parksTipText">Park Hopper deixa visitar mais de um parque por dia (Disney). Universal tem o Park-to-Park (US ⇄ IOA) para viajar de Hogwarts Express.</span></div>
+        </div>
+      </div>
+
+      <!-- Step 6: Hotel -->
+      <div class="ob-step" data-step="6">
+        <div style="font-size:38px;margin-bottom:6px;">🏨</div>
+        <h2 class="ob-title" data-t="stepHotelTitle">Hospedagem</h2>
+        <p class="ob-sub" data-t="stepHotelSub">Serve pra sugerir transporte e horários.</p>
+        <div class="stack">
+          <div class="seg">
+            <label><input type="radio" name="htype" value="disney" /><span data-t="hotelDisney">Resort Disney</span></label>
+            <label><input type="radio" name="htype" value="universal" /><span data-t="hotelUniversal">Resort Universal</span></label>
+            <label><input type="radio" name="htype" value="hotel" /><span data-t="hotelOff">Hotel fora</span></label>
+            <label><input type="radio" name="htype" value="airbnb" /><span>Airbnb</span></label>
+          </div>
+          <label class="field"><span class="lab" data-t="hotelName">Nome do hotel/região (opcional)</span>
+            <input class="input" type="text" id="f-hotelname" placeholder="ex: Art of Animation, Kissimmee, International Drive…" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Step 7: Tickets -->
+      <div class="ob-step" data-step="7">
+        <div style="font-size:38px;margin-bottom:6px;">🎫</div>
+        <h2 class="ob-title" data-t="stepTicketTitle">Ingressos</h2>
+        <p class="ob-sub" data-t="stepTicketSub">Se tiver dúvida, pode escolher "Ainda não decidi".</p>
+        <div class="stack">
+          <div>
+            <div class="lab" style="font-weight:600; margin-bottom:6px;" data-t="ticketType">Tipo</div>
+            <div class="seg">
+              <label><input type="radio" name="tkt" value="1day" /><span data-t="tkt1Park">1 parque/dia</span></label>
+              <label><input type="radio" name="tkt" value="hopper" /><span>Park Hopper</span></label>
+              <label><input type="radio" name="tkt" value="undecided" checked /><span data-t="tktUnd">Decido depois</span></label>
+            </div>
+          </div>
+          <div>
+            <div class="lab" style="font-weight:600; margin-bottom:6px;" data-t="fastpass">Lightning Lane / Genie+ / Express Pass</div>
+            <div class="seg">
+              <label><input type="radio" name="llp" value="yes" /><span data-t="yes">Sim</span></label>
+              <label><input type="radio" name="llp" value="no" /><span data-t="no">Não</span></label>
+              <label><input type="radio" name="llp" value="explain" checked /><span data-t="explain">Me explica</span></label>
+            </div>
+          </div>
+          <div class="card" id="ll-info" style="display:none">
+            <strong data-t="llWhatTitle">O que é Lightning Lane?</strong>
+            <p class="muted" data-t="llWhatText">É um sistema pago da Disney (Lightning Lane Multi Pass / Single Pass) e da Universal (Express Pass) que deixa você furar as filas das atrações mais concorridas. Compensa em dias cheios, especialmente verão e feriados. Você pode decidir depois.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 8: GPS + food -->
+      <div class="ob-step" data-step="8">
+        <div style="font-size:38px;margin-bottom:6px;">🍽️</div>
+        <h2 class="ob-title" data-t="stepFinalTitle">Últimos detalhes</h2>
+        <p class="ob-sub" data-t="stepFinalSub">Localização e alimentação.</p>
+        <div class="stack">
+          <div class="card">
+            <div class="row between">
+              <div>
+                <strong data-t="useGps">Usar GPS?</strong>
+                <div class="tiny muted" data-t="useGpsSub">Mostra sua posição no mapa e sugere próximas atrações.</div>
+              </div>
+              <div class="seg" style="flex: 0 0 auto;">
+                <label><input type="radio" name="gps" value="yes" checked /><span data-t="yes">Sim</span></label>
+                <label><input type="radio" name="gps" value="no" /><span data-t="no">Não</span></label>
+              </div>
+            </div>
+            <button class="btn ghost small" id="test-gps" style="margin-top:10px" data-t="testGps">Testar GPS agora</button>
+            <div id="gps-status" class="tiny muted" style="margin-top:6px;"></div>
+          </div>
+
+          <div>
+            <div class="lab" style="font-weight:600; margin: 6px 0;" data-t="dineStyle">Estilo de alimentação</div>
+            <div class="chipbox" id="dine-picks">
+              <label><input type="checkbox" name="dine" value="quick" /><span data-t="dineQuick">Quick service</span></label>
+              <label><input type="checkbox" name="dine" value="table" /><span data-t="dineTable">Table service</span></label>
+              <label><input type="checkbox" name="dine" value="character" /><span data-t="dineChar">Character dining</span></label>
+              <label><input type="checkbox" name="dine" value="snack" /><span data-t="dineSnack">Só petisco</span></label>
+            </div>
+          </div>
+
+          <label class="field"><span class="lab" data-t="dineRestr">Restrições alimentares (opcional)</span>
+            <input class="input" type="text" id="f-restr" placeholder="ex: vegetariano, sem glúten, alergia a amendoim…" />
+          </label>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="ob-actions">
+      <button class="btn ghost" id="ob-back" data-t="back">Voltar</button>
+      <button class="btn primary" id="ob-next" data-t="next">Avançar</button>
+    </div>
+  </section>
+
+  <!-- ===== Main app ===== -->
+  <section id="app">
+    <header class="appbar">
+      <div class="row" style="gap:10px;">
+        <button class="profile-pill" id="btn-profile-switch" title="Trocar perfil">
+          <span id="active-avatar">👤</span>
+          <span id="active-name">—</span>
+        </button>
+      </div>
+      <div class="title" id="screen-title"><span class="dot"></span>OTP</div>
+      <div class="actions">
+        <button class="icon-btn" id="btn-lang" title="Idioma">🌐</button>
+        <button class="icon-btn" id="btn-settings" title="Configurações">⚙️</button>
+      </div>
+    </header>
+
+    <div class="gps-bar" id="gps-bar">
+      <span id="gps-text">📍 GPS desativado</span>
+      <button class="btn ghost small" id="btn-gps-toggle"><span data-t="activate">Ativar</span></button>
+    </div>
+
+    <!-- Views -->
+    <main>
+      <div class="view" id="view-home"></div>
+      <div class="view hidden" id="view-parks"></div>
+      <div class="view hidden" id="view-itin"></div>
+      <div class="view hidden" id="view-dine"></div>
+      <div class="view hidden" id="view-settings"></div>
+    </main>
+
+    <nav class="tabs">
+      <button data-tab="home" class="active" aria-label="Início">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/></svg>
+        <span data-t="tabHome">Início</span>
+      </button>
+      <button data-tab="parks" aria-label="Parques">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 .5-4.5 4 1.5 6.5L12 16l-6 3 1.5-6.5L3 8.5 9 8z"/></svg>
+        <span data-t="tabParks">Parques</span>
+      </button>
+      <button data-tab="itin" aria-label="Roteiro">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span data-t="tabItin">Roteiro</span>
+      </button>
+      <button data-tab="dine" aria-label="Restaurantes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v20M8 2v7a3 3 0 0 1-3 3M16 2c-2 3-2 7 0 10v10M20 2c2 3 2 7 0 10v10"/></svg>
+        <span data-t="tabDine">Comer</span>
+      </button>
+      <button data-tab="settings" aria-label="Configurações">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.36.14.68.4.92.72l.08.12a2 2 0 0 1 .36 1.16v.08a2 2 0 1 1-4 0v-.08a1.65 1.65 0 0 0-1.51-1z"/></svg>
+        <span data-t="tabSettings">Config</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- ===== Modal root ===== -->
+  <div id="modal-root"></div>
+  <div id="toast"></div>
+
+  <script>
+  /* ============================================================
+     DATA LAYER
+     ============================================================ */
+
+  const PARKS = [
+    {
+      id: 'mk',
+      name: { pt: 'Magic Kingdom', en: 'Magic Kingdom' },
+      emoji: '🏰',
+      operator: 'disney',
+      center: { lat: 28.4177, lng: -81.5812 },
+      openHour: 9, closeHour: 22,
+      color: '#ec4899',
+      tip: {
+        pt: 'Parque mais clássico. Chegue cedo pra Seven Dwarfs e TRON. Fogos obrigatórios à noite.',
+        en: 'The most classic. Arrive early for Seven Dwarfs and TRON. Fireworks at night are a must.'
+      }
+    },
+    {
+      id: 'epcot',
+      name: { pt: 'Epcot', en: 'Epcot' },
+      emoji: '🌐',
+      operator: 'disney',
+      center: { lat: 28.3747, lng: -81.5494 },
+      openHour: 9, closeHour: 21,
+      color: '#60a5fa',
+      tip: {
+        pt: 'Gastronomia do mundo, festivais e Guardians: Cosmic Rewind (reserva obrigatória). Almoce em algum pavilhão.',
+        en: 'World cuisine, festivals, and Guardians: Cosmic Rewind (requires virtual queue). Have lunch in a pavilion.'
+      }
+    },
+    {
+      id: 'hs',
+      name: { pt: 'Hollywood Studios', en: 'Hollywood Studios' },
+      emoji: '🎬',
+      operator: 'disney',
+      center: { lat: 28.3575, lng: -81.5589 },
+      openHour: 9, closeHour: 21,
+      color: '#f59e0b',
+      tip: {
+        pt: 'Star Wars e Toy Story Land. Rise of the Resistance é o xerife — chegue na abertura.',
+        en: 'Star Wars and Toy Story Land. Rise of the Resistance is the boss — be there at rope drop.'
+      }
+    },
+    {
+      id: 'ak',
+      name: { pt: 'Animal Kingdom', en: 'Animal Kingdom' },
+      emoji: '🐘',
+      operator: 'disney',
+      center: { lat: 28.3599, lng: -81.5906 },
+      openHour: 8, closeHour: 19,
+      color: '#22c55e',
+      tip: {
+        pt: 'Avatar Flight of Passage + Kilimanjaro Safaris. Safáris ficam melhores pela manhã. Fecha mais cedo.',
+        en: 'Avatar Flight of Passage + Kilimanjaro Safaris. Safaris are best in the morning. Closes earlier.'
+      }
+    },
+    {
+      id: 'us',
+      name: { pt: 'Universal Studios', en: 'Universal Studios' },
+      emoji: '🎥',
+      operator: 'universal',
+      center: { lat: 28.4746, lng: -81.4684 },
+      openHour: 9, closeHour: 21,
+      color: '#a78bfa',
+      tip: {
+        pt: 'Harry Potter Diagon Alley, Minions, Transformers. Combine com Islands (Hogwarts Express se tiver Park to Park).',
+        en: 'Harry Potter Diagon Alley, Minions, Transformers. Pair with Islands (Hogwarts Express if you have Park to Park).'
+      }
+    },
+    {
+      id: 'ioa',
+      name: { pt: 'Islands of Adventure', en: 'Islands of Adventure' },
+      emoji: '🗺️',
+      operator: 'universal',
+      center: { lat: 28.4724, lng: -81.4708 },
+      openHour: 9, closeHour: 20,
+      color: '#0ea5e9',
+      tip: {
+        pt: 'Hogsmeade, VelociCoaster, Hulk. Parque com as montanhas-russas mais insanas de Orlando.',
+        en: 'Hogsmeade, VelociCoaster, Hulk. Park with the wildest roller coasters in Orlando.'
+      }
+    },
+    {
+      id: 'eu',
+      name: { pt: 'Epic Universe', en: 'Epic Universe' },
+      emoji: '✨',
+      operator: 'universal',
+      center: { lat: 28.4733, lng: -81.4383 },
+      openHour: 9, closeHour: 22,
+      color: '#f472b6',
+      tip: {
+        pt: 'Parque novo (2025): Super Nintendo World, Dark Universe, Ministry of Magic, How to Train Your Dragon. Reserve um dia inteiro.',
+        en: 'New park (2025): Super Nintendo World, Dark Universe, Ministry of Magic, How to Train Your Dragon. Reserve a full day.'
+      }
+    }
+  ];
+
+  // Attractions: id, parkId, name (pt/en), type, heightCm (0 = sem restrição), LL (bool),
+  // durationMin (ride + line típica + setup), priority (1 = must, 2 = legal, 3 = se sobrar tempo),
+  // kids (bom pra crianças), area (pt/en opcional), desc (pt/en)
+  const ATTRACTIONS = [
+    // ===== Magic Kingdom =====
+    { id:'mk-sdmt', parkId:'mk', name:{pt:'Seven Dwarfs Mine Train',en:'Seven Dwarfs Mine Train'}, type:'thrill', heightCm:97, LL:true, durationMin:45, priority:1, kids:true, area:'Fantasyland', desc:{pt:'Montanha-russa temática da Branca de Neve. Fila enorme — Lightning Lane compensa.',en:'Snow White roller coaster. Huge lines — worth a Lightning Lane.'} },
+    { id:'mk-tron', parkId:'mk', name:{pt:'TRON Lightcycle / Run',en:'TRON Lightcycle / Run'}, type:'thrill', heightCm:122, LL:true, durationMin:40, priority:1, kids:false, area:'Tomorrowland', desc:{pt:'Coaster de motos neon. Use a Virtual Queue ou Single Pass.',en:'Neon lightcycle coaster. Virtual Queue or Single Pass.'} },
+    { id:'mk-space', parkId:'mk', name:{pt:'Space Mountain',en:'Space Mountain'}, type:'thrill', heightCm:112, LL:true, durationMin:35, priority:1, kids:false, area:'Tomorrowland', desc:{pt:'Coaster no escuro, clássico.',en:'Classic indoor coaster in the dark.'} },
+    { id:'mk-btmr', parkId:'mk', name:{pt:'Big Thunder Mountain',en:'Big Thunder Mountain Railroad'}, type:'thrill', heightCm:102, LL:true, durationMin:30, priority:2, kids:true, area:'Frontierland', desc:{pt:'Montanha-russa do trenzinho. Diversão familiar.',en:'Runaway mine train. Family thrill.'} },
+    { id:'mk-tiana', parkId:'mk', name:{pt:'Tiana\'s Bayou Adventure',en:'Tiana\'s Bayou Adventure'}, type:'family', heightCm:102, LL:true, durationMin:30, priority:1, kids:true, area:'Frontierland', desc:{pt:'Queda d\'água (ex-Splash Mountain).',en:'Log flume (former Splash Mountain).'} },
+    { id:'mk-pirates', parkId:'mk', name:{pt:'Piratas do Caribe',en:'Pirates of the Caribbean'}, type:'family', heightCm:0, LL:false, durationMin:25, priority:2, kids:true, area:'Adventureland', desc:{pt:'Passeio de barco com animatronics. Fresquinho no calor.',en:'Boat ride with animatronics. Cool indoors.'} },
+    { id:'mk-mansion', parkId:'mk', name:{pt:'Haunted Mansion',en:'Haunted Mansion'}, type:'family', heightCm:0, LL:true, durationMin:25, priority:1, kids:true, area:'Liberty Square', desc:{pt:'Casa mal-assombrada clássica. Não é coração fraco, é clima.',en:'Classic haunted ride. Not scary — atmospheric.'} },
+    { id:'mk-peterpan', parkId:'mk', name:{pt:'Peter Pan\'s Flight',en:'Peter Pan\'s Flight'}, type:'family', heightCm:0, LL:true, durationMin:30, priority:2, kids:true, area:'Fantasyland', desc:{pt:'Voo sobre Londres. Fila costuma ser longa — LL ajuda.',en:'Flight over London. Usually long lines — LL helps.'} },
+    { id:'mk-smallworld', parkId:'mk', name:{pt:'It\'s a Small World',en:'It\'s a Small World'}, type:'family', heightCm:0, LL:false, durationMin:20, priority:3, kids:true, area:'Fantasyland', desc:{pt:'Clássico musical. Bom pra recarregar bateria.',en:'Musical classic. Good break.'} },
+    { id:'mk-jungle', parkId:'mk', name:{pt:'Jungle Cruise',en:'Jungle Cruise'}, type:'family', heightCm:0, LL:true, durationMin:30, priority:2, kids:true, area:'Adventureland', desc:{pt:'Safári aquático narrado com piadas. Divertido.',en:'Narrated boat safari with dad jokes.'} },
+    { id:'mk-buzz', parkId:'mk', name:{pt:'Buzz Lightyear\'s Space Ranger Spin',en:'Buzz Lightyear\'s Space Ranger Spin'}, type:'kids', heightCm:0, LL:true, durationMin:20, priority:2, kids:true, area:'Tomorrowland', desc:{pt:'Joguinho de tiro ao alvo. Crianças amam.',en:'Shooter gallery ride. Kids love it.'} },
+    { id:'mk-philharmagic', parkId:'mk', name:{pt:'Mickey\'s PhilharMagic',en:'Mickey\'s PhilharMagic'}, type:'show', heightCm:0, LL:false, durationMin:20, priority:3, kids:true, area:'Fantasyland', desc:{pt:'Show 3D com músicas Disney. Divertido e ar-condicionado.',en:'3D show with Disney songs. AC bonus.'} },
+    { id:'mk-fireworks', parkId:'mk', name:{pt:'Happily Ever After (fogos)',en:'Happily Ever After fireworks'}, type:'show', heightCm:0, LL:false, durationMin:20, priority:1, kids:true, area:'Main Street USA', desc:{pt:'Show de fogos e projeções no castelo. Pegue lugar 45 min antes.',en:'Fireworks and castle projections. Grab a spot 45 min early.'} },
+    { id:'mk-carousel-pro', parkId:'mk', name:{pt:'Carousel of Progress',en:'Carousel of Progress'}, type:'show', heightCm:0, LL:false, durationMin:25, priority:3, kids:true, area:'Tomorrowland', desc:{pt:'Teatro giratório. Pausa tranquila e curiosa.',en:'Rotating theater. Calm and curious break.'} },
+
+    // ===== Epcot =====
+    { id:'ep-guardians', parkId:'epcot', name:{pt:'Guardians of the Galaxy: Cosmic Rewind',en:'Guardians of the Galaxy: Cosmic Rewind'}, type:'thrill', heightCm:107, LL:true, durationMin:45, priority:1, kids:false, area:'World Discovery', desc:{pt:'Coaster rotacional indoor com trilha sonora embutida. Use Virtual Queue.',en:'Indoor rotating coaster with onboard soundtrack. Virtual Queue required.'} },
+    { id:'ep-test', parkId:'epcot', name:{pt:'Test Track',en:'Test Track'}, type:'thrill', heightCm:102, LL:true, durationMin:35, priority:1, kids:true, area:'World Discovery', desc:{pt:'Simulador de carro em alta velocidade. Reabre em 2025 com novo tema.',en:'High-speed car simulator. Re-opens in 2025 with new theme.'} },
+    { id:'ep-soarin', parkId:'epcot', name:{pt:'Soarin\' Around the World',en:'Soarin\' Around the World'}, type:'family', heightCm:102, LL:true, durationMin:25, priority:1, kids:true, area:'World Nature', desc:{pt:'Voo simulado por várias partes do mundo. Cheiros e tudo.',en:'Simulated flight around the world, complete with scents.'} },
+    { id:'ep-frozen', parkId:'epcot', name:{pt:'Frozen Ever After',en:'Frozen Ever After'}, type:'family', heightCm:0, LL:true, durationMin:30, priority:2, kids:true, area:'Norway (World Showcase)', desc:{pt:'Barquinho da Anna e Elsa. Fila longa — LL resolve.',en:'Anna and Elsa boat ride. Long lines — LL helps.'} },
+    { id:'ep-remy', parkId:'epcot', name:{pt:'Remy\'s Ratatouille Adventure',en:'Remy\'s Ratatouille Adventure'}, type:'family', heightCm:0, LL:true, durationMin:30, priority:2, kids:true, area:'France (World Showcase)', desc:{pt:'Você vira um rato pelo restaurante. 3D sem trilhos.',en:'You become a rat running through the kitchen. Trackless 3D.'} },
+    { id:'ep-spaceship', parkId:'epcot', name:{pt:'Spaceship Earth',en:'Spaceship Earth'}, type:'family', heightCm:0, LL:false, durationMin:20, priority:2, kids:true, area:'World Celebration', desc:{pt:'Dentro da bola gigante. Tour pela história da comunicação.',en:'Inside the iconic sphere. History of communication tour.'} },
+    { id:'ep-mission', parkId:'epcot', name:{pt:'Mission: SPACE',en:'Mission: SPACE'}, type:'thrill', heightCm:112, LL:true, durationMin:25, priority:3, kids:false, area:'World Discovery', desc:{pt:'Simulador de viagem a Marte. Escolha Green (suave) ou Orange (intenso).',en:'Mars mission simulator. Pick Green (mild) or Orange (intense).'} },
+    { id:'ep-nemo', parkId:'epcot', name:{pt:'The Seas with Nemo & Friends',en:'The Seas with Nemo & Friends'}, type:'kids', heightCm:0, LL:false, durationMin:20, priority:3, kids:true, area:'World Nature', desc:{pt:'Passeio em clamshell + aquário gigante.',en:'Clamshell ride + giant aquarium.'} },
+    { id:'ep-land', parkId:'epcot', name:{pt:'Living with the Land',en:'Living with the Land'}, type:'family', heightCm:0, LL:false, durationMin:20, priority:3, kids:true, area:'World Nature', desc:{pt:'Passeio de barco pelas estufas. Relaxante.',en:'Boat ride through greenhouses. Relaxing.'} },
+    { id:'ep-luminous', parkId:'epcot', name:{pt:'Luminous: The Symphony of Us',en:'Luminous: The Symphony of Us'}, type:'show', heightCm:0, LL:false, durationMin:20, priority:1, kids:true, area:'World Showcase Lagoon', desc:{pt:'Fogos sobre a lagoa. Melhor vista: UK ou Japão.',en:'Fireworks over the lagoon. Best spots: UK or Japan.'} },
+
+    // ===== Hollywood Studios =====
+    { id:'hs-rise', parkId:'hs', name:{pt:'Rise of the Resistance',en:'Rise of the Resistance'}, type:'family', heightCm:102, LL:true, durationMin:55, priority:1, kids:true, area:'Galaxy\'s Edge', desc:{pt:'Atração mais imersiva da Disney. 18 minutos de experiência.',en:'Most immersive ride in Disney. 18 minutes of experience.'} },
+    { id:'hs-slinky', parkId:'hs', name:{pt:'Slinky Dog Dash',en:'Slinky Dog Dash'}, type:'thrill', heightCm:97, LL:true, durationMin:40, priority:1, kids:true, area:'Toy Story Land', desc:{pt:'Coaster familiar. Ótimo pra quem está começando.',en:'Family coaster. Great intro thrill.'} },
+    { id:'hs-mmrr', parkId:'hs', name:{pt:'Mickey & Minnie\'s Runaway Railway',en:'Mickey & Minnie\'s Runaway Railway'}, type:'family', heightCm:0, LL:true, durationMin:30, priority:1, kids:true, area:'Hollywood Blvd', desc:{pt:'Passeio trackless dentro de um desenho animado.',en:'Trackless ride inside a cartoon.'} },
+    { id:'hs-falcon', parkId:'hs', name:{pt:'Millennium Falcon: Smugglers Run',en:'Millennium Falcon: Smugglers Run'}, type:'thrill', heightCm:97, LL:true, durationMin:30, priority:2, kids:true, area:'Galaxy\'s Edge', desc:{pt:'Simulador pilotando a Falcon em grupo. Seja piloto!',en:'Simulator piloting the Falcon. Ask to be pilot!'} },
+    { id:'hs-tower', parkId:'hs', name:{pt:'Tower of Terror',en:'The Twilight Zone Tower of Terror'}, type:'thrill', heightCm:102, LL:true, durationMin:30, priority:1, kids:false, area:'Sunset Blvd', desc:{pt:'Elevador de queda livre assustador. Clássico.',en:'Free-fall elevator. Classic scare.'} },
+    { id:'hs-rnrc', parkId:'hs', name:{pt:'Rock \'n\' Roller Coaster',en:'Rock \'n\' Roller Coaster'}, type:'thrill', heightCm:122, LL:true, durationMin:30, priority:1, kids:false, area:'Sunset Blvd', desc:{pt:'Lançamento de 0 a 90 km/h em 2.8s. Música do Aerosmith.',en:'0-57mph in 2.8s. Aerosmith soundtrack.'} },
+    { id:'hs-toystorymania', parkId:'hs', name:{pt:'Toy Story Mania!',en:'Toy Story Mania!'}, type:'family', heightCm:0, LL:true, durationMin:25, priority:2, kids:true, area:'Toy Story Land', desc:{pt:'Tiro ao alvo 3D em grupo. Todo mundo curte.',en:'3D shooting gallery for groups. Everyone enjoys.'} },
+    { id:'hs-alien', parkId:'hs', name:{pt:'Alien Swirling Saucers',en:'Alien Swirling Saucers'}, type:'kids', heightCm:81, LL:true, durationMin:15, priority:3, kids:true, area:'Toy Story Land', desc:{pt:'Xícaras alienígenas. Rapidinho.',en:'Alien teacups. Short ride.'} },
+    { id:'hs-fantasmic', parkId:'hs', name:{pt:'Fantasmic!',en:'Fantasmic!'}, type:'show', heightCm:0, LL:true, durationMin:30, priority:2, kids:true, area:'Hollywood Hills', desc:{pt:'Show noturno com água, fogo e personagens. Chegue cedo.',en:'Nighttime show with water, fire, characters. Arrive early.'} },
+
+    // ===== Animal Kingdom =====
+    { id:'ak-avatar', parkId:'ak', name:{pt:'Avatar Flight of Passage',en:'Avatar Flight of Passage'}, type:'thrill', heightCm:112, LL:true, durationMin:55, priority:1, kids:false, area:'Pandora', desc:{pt:'Voo em um Banshee. Atração mais impressionante da Disney.',en:'Flying on a Banshee. Most jaw-dropping ride in Disney.'} },
+    { id:'ak-everest', parkId:'ak', name:{pt:'Expedition Everest',en:'Expedition Everest'}, type:'thrill', heightCm:112, LL:true, durationMin:30, priority:1, kids:false, area:'Asia', desc:{pt:'Coaster com Yeti. Ré na montanha!',en:'Coaster with a Yeti. Goes backward!'} },
+    { id:'ak-safaris', parkId:'ak', name:{pt:'Kilimanjaro Safaris',en:'Kilimanjaro Safaris'}, type:'family', heightCm:0, LL:true, durationMin:30, priority:1, kids:true, area:'Africa', desc:{pt:'Safári real com animais livres. Melhor pela manhã.',en:'Real safari with free-roaming animals. Best in morning.'} },
+    { id:'ak-navi', parkId:'ak', name:{pt:'Na\'vi River Journey',en:'Na\'vi River Journey'}, type:'family', heightCm:0, LL:true, durationMin:25, priority:2, kids:true, area:'Pandora', desc:{pt:'Barco pela floresta iluminada de Pandora.',en:'Boat through the glowing Pandora forest.'} },
+    { id:'ak-dinosaur', parkId:'ak', name:{pt:'DINOSAUR',en:'DINOSAUR'}, type:'thrill', heightCm:102, LL:true, durationMin:25, priority:3, kids:false, area:'DinoLand', desc:{pt:'Jeep no tempo pré-histórico. Assustador pra crianças pequenas.',en:'Jeep time trip. Scary for small kids.'} },
+    { id:'ak-lionking', parkId:'ak', name:{pt:'Festival of the Lion King',en:'Festival of the Lion King'}, type:'show', heightCm:0, LL:true, durationMin:35, priority:1, kids:true, area:'Africa', desc:{pt:'Show de circo com música do Rei Leão. Imperdível.',en:'Circus show with Lion King music. Unmissable.'} },
+    { id:'ak-nemo-blue', parkId:'ak', name:{pt:'Finding Nemo: The Big Blue',en:'Finding Nemo: The Big Blue'}, type:'show', heightCm:0, LL:false, durationMin:40, priority:3, kids:true, area:'DinoLand', desc:{pt:'Musical com marionetes gigantes.',en:'Musical with giant puppets.'} },
+
+    // ===== Universal Studios =====
+    { id:'us-gringotts', parkId:'us', name:{pt:'Harry Potter and the Escape from Gringotts',en:'Harry Potter and the Escape from Gringotts'}, type:'thrill', heightCm:107, LL:true, durationMin:35, priority:1, kids:true, area:'Diagon Alley', desc:{pt:'Coaster 3D dentro do banco bruxo.',en:'3D coaster inside the wizarding bank.'} },
+    { id:'us-rockit', parkId:'us', name:{pt:'Hollywood Rip Ride Rockit',en:'Hollywood Rip Ride Rockit'}, type:'thrill', heightCm:132, LL:true, durationMin:20, priority:2, kids:false, area:'Production Central', desc:{pt:'Coaster com trilha sonora que você escolhe.',en:'Coaster where you pick your soundtrack.'} },
+    { id:'us-mummy', parkId:'us', name:{pt:'Revenge of the Mummy',en:'Revenge of the Mummy'}, type:'thrill', heightCm:122, LL:true, durationMin:20, priority:2, kids:false, area:'New York', desc:{pt:'Coaster indoor com fogo de verdade.',en:'Indoor coaster with real fire.'} },
+    { id:'us-transformers', parkId:'us', name:{pt:'Transformers: The Ride 3D',en:'Transformers: The Ride 3D'}, type:'thrill', heightCm:102, LL:true, durationMin:25, priority:2, kids:true, area:'Production Central', desc:{pt:'Simulador 3D intenso.',en:'Intense 3D simulator.'} },
+    { id:'us-ff', parkId:'us', name:{pt:'Fast & Furious: Supercharged',en:'Fast & Furious: Supercharged'}, type:'family', heightCm:102, LL:true, durationMin:20, priority:3, kids:true, area:'San Francisco', desc:{pt:'Simulador em ônibus temático.',en:'Simulator on a themed bus.'} },
+    { id:'us-mib', parkId:'us', name:{pt:'Men in Black Alien Attack',en:'Men in Black Alien Attack'}, type:'family', heightCm:107, LL:true, durationMin:20, priority:2, kids:true, area:'World Expo', desc:{pt:'Tiro ao alvo giratório. Competição no veículo.',en:'Rotating shooter. Team competition.'} },
+    { id:'us-despicable', parkId:'us', name:{pt:'Despicable Me Minion Mayhem',en:'Despicable Me Minion Mayhem'}, type:'family', heightCm:102, LL:true, durationMin:20, priority:2, kids:true, area:'Production Central', desc:{pt:'Simulador com os Minions.',en:'Simulator with Minions.'} },
+    { id:'us-simpsons', parkId:'us', name:{pt:'The Simpsons Ride',en:'The Simpsons Ride'}, type:'family', heightCm:102, LL:true, durationMin:25, priority:3, kids:true, area:'Springfield', desc:{pt:'Simulador com animação.',en:'Animated simulator.'} },
+
+    // ===== Islands of Adventure =====
+    { id:'ioa-veloci', parkId:'ioa', name:{pt:'Jurassic World VelociCoaster',en:'Jurassic World VelociCoaster'}, type:'thrill', heightCm:124, LL:true, durationMin:40, priority:1, kids:false, area:'Jurassic Park', desc:{pt:'Coaster mais intenso de Orlando. 113 km/h.',en:'Most intense coaster in Orlando. 70 mph.'} },
+    { id:'ioa-hulk', parkId:'ioa', name:{pt:'The Incredible Hulk Coaster',en:'The Incredible Hulk Coaster'}, type:'thrill', heightCm:137, LL:true, durationMin:30, priority:1, kids:false, area:'Marvel Super Hero Island', desc:{pt:'Lançamento imediato. Clássico.',en:'Immediate launch. Classic.'} },
+    { id:'ioa-hagrid', parkId:'ioa', name:{pt:'Hagrid\'s Magical Creatures Motorbike Adventure',en:'Hagrid\'s Magical Creatures Motorbike Adventure'}, type:'thrill', heightCm:122, LL:true, durationMin:60, priority:1, kids:false, area:'Hogsmeade', desc:{pt:'Melhor coaster da Universal. Fila gigante.',en:'Best Universal coaster. Huge lines.'} },
+    { id:'ioa-forbidden', parkId:'ioa', name:{pt:'Harry Potter and the Forbidden Journey',en:'Harry Potter and the Forbidden Journey'}, type:'family', heightCm:122, LL:true, durationMin:35, priority:1, kids:true, area:'Hogsmeade', desc:{pt:'Dentro de Hogwarts. Misto de simulador e coaster leve.',en:'Inside Hogwarts. Simulator + light coaster.'} },
+    { id:'ioa-spiderman', parkId:'ioa', name:{pt:'The Amazing Adventures of Spider-Man',en:'The Amazing Adventures of Spider-Man'}, type:'family', heightCm:102, LL:true, durationMin:25, priority:2, kids:true, area:'Marvel Super Hero Island', desc:{pt:'Simulador 3D. Muito bem feito.',en:'3D simulator. Well crafted.'} },
+    { id:'ioa-popeye', parkId:'ioa', name:{pt:'Popeye & Bluto\'s Bilge-Rat Barges',en:'Popeye & Bluto\'s Bilge-Rat Barges'}, type:'family', heightCm:107, LL:true, durationMin:20, priority:3, kids:true, area:'Toon Lagoon', desc:{pt:'Boia em rio turbulento. Você sai encharcado.',en:'River rapids. You get soaked.'} },
+    { id:'ioa-skull', parkId:'ioa', name:{pt:'Skull Island: Reign of Kong',en:'Skull Island: Reign of Kong'}, type:'family', heightCm:91, LL:true, durationMin:25, priority:3, kids:true, area:'Skull Island', desc:{pt:'Caminhão 3D com Kong.',en:'3D truck encounter with Kong.'} },
+    { id:'ioa-pteranodon', parkId:'ioa', name:{pt:'Pteranodon Flyers',en:'Pteranodon Flyers'}, type:'kids', heightCm:91, LL:false, durationMin:25, priority:3, kids:true, area:'Jurassic Park', desc:{pt:'Só para crianças pequenas (e um acompanhante).',en:'For small kids only (with an adult).'} },
+
+    // ===== Epic Universe =====
+    { id:'eu-stardust', parkId:'eu', name:{pt:'Stardust Racers',en:'Stardust Racers'}, type:'thrill', heightCm:122, LL:true, durationMin:40, priority:1, kids:false, area:'Celestial Park', desc:{pt:'Dual coaster de 62 mph que corre lado a lado.',en:'Dual 62 mph coaster racing side by side.'} },
+    { id:'eu-donkey', parkId:'eu', name:{pt:'Mine-Cart Madness',en:'Mine-Cart Madness'}, type:'thrill', heightCm:107, LL:true, durationMin:30, priority:1, kids:true, area:'Super Nintendo World', desc:{pt:'Coaster do Donkey Kong com trilho "quebrado".',en:'Donkey Kong coaster with "broken" track.'} },
+    { id:'eu-mario-kart', parkId:'eu', name:{pt:'Mario Kart: Bowser\'s Challenge',en:'Mario Kart: Bowser\'s Challenge'}, type:'family', heightCm:102, LL:true, durationMin:35, priority:1, kids:true, area:'Super Nintendo World', desc:{pt:'Corrida no castelo do Bowser. Visor AR.',en:'Race through Bowser\'s castle. AR headset.'} },
+    { id:'eu-mom', parkId:'eu', name:{pt:'Harry Potter and the Battle at the Ministry',en:'Harry Potter and the Battle at the Ministry'}, type:'family', heightCm:107, LL:true, durationMin:40, priority:1, kids:true, area:'Ministry of Magic', desc:{pt:'Dark ride trackless no ministério. Novo HP.',en:'Trackless dark ride in the ministry. New HP ride.'} },
+    { id:'eu-dragon', parkId:'eu', name:{pt:'Hiccup\'s Wing Gliders',en:'Hiccup\'s Wing Gliders'}, type:'thrill', heightCm:122, LL:true, durationMin:30, priority:2, kids:true, area:'Isle of Berk', desc:{pt:'Coaster de lançamento dos Dragões.',en:'How to Train Your Dragon launch coaster.'} },
+    { id:'eu-monster', parkId:'eu', name:{pt:'Monsters Unchained: The Frankenstein Experiment',en:'Monsters Unchained: The Frankenstein Experiment'}, type:'thrill', heightCm:122, LL:true, durationMin:30, priority:2, kids:false, area:'Dark Universe', desc:{pt:'Dark ride assustadora — não pra crianças sensíveis.',en:'Scary dark ride — not for sensitive kids.'} },
+    { id:'eu-fyre', parkId:'eu', name:{pt:'Fyre Drill',en:'Fyre Drill'}, type:'kids', heightCm:91, LL:false, durationMin:15, priority:3, kids:true, area:'Isle of Berk', desc:{pt:'Barquinho dos dragões — criança adora.',en:'Dragons boat — kids love it.'} },
+    { id:'eu-yoshi', parkId:'eu', name:{pt:'Yoshi\'s Adventure',en:'Yoshi\'s Adventure'}, type:'kids', heightCm:0, LL:true, durationMin:20, priority:3, kids:true, area:'Super Nintendo World', desc:{pt:'Passeio leve do Yoshi procurando ovos.',en:'Gentle Yoshi egg-hunt ride.'} }
+  ];
+
+  const DINING = [
+    // Character dining
+    { id:'d-chef', parkId:'epcot', type:'character', name:'Chef Mickey\'s', park:'Contemporary Resort', price:'$$$', note:{pt:'Mickey, Minnie, Donald, Pluto, Pateta. Café ou jantar.',en:'Mickey, Minnie, Donald, Pluto, Goofy. Breakfast or dinner.'} },
+    { id:'d-cinde', parkId:'mk', type:'character', name:'Cinderella\'s Royal Table', park:'Magic Kingdom', price:'$$$$', note:{pt:'Dentro do castelo, com as princesas. Reserva com meses de antecedência.',en:'Inside the castle, with princesses. Book months ahead.'} },
+    { id:'d-akers', parkId:'ak', type:'character', name:'Tusker House', park:'Animal Kingdom', price:'$$$', note:{pt:'Donald safari. Café, almoço ou jantar.',en:'Safari Donald. Breakfast, lunch or dinner.'} },
+    { id:'d-crystal', parkId:'mk', type:'character', name:'The Crystal Palace', park:'Magic Kingdom', price:'$$$', note:{pt:'Ursinho Pooh e amigos. Boa opção com crianças.',en:'Winnie the Pooh. Great for kids.'} },
+    { id:'d-trattoria', parkId:'epcot', type:'character', name:'Topolino\'s Terrace', park:'Riviera Resort', price:'$$$$', note:{pt:'Café com Minnie, Daisy, Mickey, Donald em roupas artísticas.',en:'Breakfast with Minnie, Daisy, Mickey, Donald in artsy outfits.'} },
+    // Table service
+    { id:'d-bom', parkId:'mk', type:'table', name:'Be Our Guest', park:'Magic Kingdom', price:'$$$$', note:{pt:'No castelo da Fera. Temático demais.',en:'In the Beast\'s castle. Super themed.'} },
+    { id:'d-50s', parkId:'hs', type:'table', name:'50\'s Prime Time Cafe', park:'Hollywood Studios', price:'$$', note:{pt:'Garçons te tratam como filho. Experiência única.',en:'Servers treat you like family. Unique vibe.'} },
+    { id:'d-yak', parkId:'ak', type:'table', name:'Yak & Yeti', park:'Animal Kingdom', price:'$$$', note:{pt:'Comida asiática em ambiente tibetano.',en:'Asian food in Tibetan setting.'} },
+    { id:'d-sanangel', parkId:'epcot', type:'table', name:'San Angel Inn', park:'Epcot Mexico', price:'$$$', note:{pt:'Jantar mexicano sob estrelas dentro da pirâmide.',en:'Mexican dinner under stars inside pyramid.'} },
+    { id:'d-mythos', parkId:'ioa', type:'table', name:'Mythos Restaurant', park:'Islands of Adventure', price:'$$$', note:{pt:'Eleito "melhor restaurante de parque temático" várias vezes.',en:'Named "best theme park restaurant" many times.'} },
+    { id:'d-leaky', parkId:'us', type:'table', name:'Leaky Cauldron', park:'Universal Studios', price:'$$', note:{pt:'Comida inglesa bruxa. Cerveja amanteigada.',en:'Wizard British food. Butterbeer.'} },
+    { id:'d-threebroomsticks', parkId:'ioa', type:'table', name:'Three Broomsticks', park:'Islands of Adventure', price:'$$', note:{pt:'Em Hogsmeade. Pratos do mundo de Harry Potter.',en:'In Hogsmeade. Harry Potter staples.'} },
+    // Quick service
+    { id:'d-docky', parkId:'mk', type:'quick', name:'Docking Bay 7', park:'Hollywood Studios', price:'$', note:{pt:'Comida de Galaxy\'s Edge. Rápido e temático.',en:'Galaxy\'s Edge food. Fast and themed.'} },
+    { id:'d-sunshine', parkId:'epcot', type:'quick', name:'Sunshine Seasons', park:'Epcot', price:'$', note:{pt:'Várias opções saudáveis. Boa pra crianças.',en:'Many healthy options. Kid friendly.'} },
+    { id:'d-toyphoto', parkId:'hs', type:'quick', name:'Woody\'s Lunch Box', park:'Hollywood Studios', price:'$', note:{pt:'Sanduíches e tater tots do Toy Story.',en:'Toy Story sandwiches and tater tots.'} },
+    { id:'d-satuli', parkId:'ak', type:'quick', name:'Satu\'li Canteen', park:'Animal Kingdom', price:'$$', note:{pt:'Bowls temáticos de Pandora. Muito bom.',en:'Pandora themed bowls. Excellent.'} },
+    { id:'d-toothsome', parkId:'us', type:'table', name:'Toothsome Chocolate Emporium', park:'CityWalk Universal', price:'$$$', note:{pt:'Milkshakes absurdos. Ambiente steampunk.',en:'Wild milkshakes. Steampunk vibe.'} }
+  ];
+
+  /* ============================================================
+     i18n
+     ============================================================ */
+  const I18N = {
+    pt: {
+      onboardingTitle: 'OTP — Vamos planejar sua viagem',
+      welcomeTitle: 'Bem-vindo ao OTP',
+      welcomeSub: 'Seu planejador inteligente da Disney, Universal e Epic Universe — feito pra família inteira.',
+      welcomeStartCue: 'Vamos começar escolhendo o idioma 👇',
+      welcomeNote: 'Tudo fica salvo no seu celular. Nada é enviado pra internet.',
+      featParks: '7 parques', featParksD: 'Disney + Universal + Epic Universe',
+      featProfiles: 'Vários perfis', featProfilesD: 'Cada pessoa com altura e gosto',
+      featSmart: 'Roteiro automático', featSmartD: 'Distribui atrações por dia',
+      featGps: 'GPS embutido', featGpsD: 'Mostra o parque mais próximo',
+      parksTipLab: 'Dica:',
+      parksTipText: 'Park Hopper deixa visitar mais de um parque por dia (Disney). Universal tem o Park-to-Park (US ⇄ IOA) para viajar de Hogwarts Express.',
+      parkDaysHint: 'Quantos dias da viagem vocês vão entrar nos parques',
+      stepLangTitle: 'Qual idioma você prefere?',
+      stepLangSub: 'Você pode trocar depois nas configurações.',
+      stepTripTitle: 'Datas da viagem',
+      stepTripSub: 'Para montar seu roteiro por dia.',
+      stepGroupTitle: 'Quem vai na viagem?',
+      stepGroupSub: 'Quantas pessoas no total e quantas crianças.',
+      stepProfilesTitle: 'Perfis do grupo',
+      stepProfilesSub: 'Cada pessoa escolhe o que curte. O app usa isso pra filtrar atrações.',
+      stepParksTitle: 'Quais parques vocês vão visitar?',
+      stepParksSub: 'Marque pelo menos um. O roteiro só mostra o que você selecionar.',
+      stepHotelTitle: 'Hospedagem',
+      stepHotelSub: 'Serve pra sugerir transporte e horários.',
+      stepTicketTitle: 'Ingressos',
+      stepTicketSub: 'Se tiver dúvida, pode escolher "Ainda não decidi".',
+      stepFinalTitle: 'Últimos detalhes',
+      stepFinalSub: 'Localização e alimentação.',
+      arrive: 'Chegada', depart: 'Saída', tripDaysLab: 'Dias totais:',
+      parkDays: 'Dias de parque (quantos dias vão usar os ingressos)',
+      totalPeople: 'Total de pessoas', numKids: 'Quantas crianças (menores de 12)',
+      groupHint: 'Na próxima etapa você cria um perfil pra cada pessoa (com altura e preferências).',
+      addProfile: '+ Adicionar pessoa',
+      hotelDisney: 'Resort Disney', hotelUniversal: 'Resort Universal', hotelOff: 'Hotel fora',
+      hotelName: 'Nome do hotel/região (opcional)',
+      ticketType: 'Tipo', tkt1Park: '1 parque/dia', tktUnd: 'Decido depois',
+      fastpass: 'Lightning Lane / Genie+ / Express Pass', explain: 'Me explica',
+      llWhatTitle: 'O que é Lightning Lane?',
+      llWhatText: 'É um sistema pago da Disney (Lightning Lane Multi Pass / Single Pass) e da Universal (Express Pass) que deixa você furar as filas das atrações mais concorridas. Compensa em dias cheios, especialmente verão e feriados. Você pode decidir depois.',
+      useGps: 'Usar GPS?',
+      useGpsSub: 'Mostra sua posição no mapa e sugere próximas atrações.',
+      testGps: 'Testar GPS agora',
+      dineStyle: 'Estilo de alimentação',
+      dineQuick: 'Quick service', dineTable: 'Table service', dineChar: 'Character dining', dineSnack: 'Só petisco',
+      dineRestr: 'Restrições alimentares (opcional)',
+      back: 'Voltar', next: 'Avançar', finish: 'Começar',
+      yes: 'Sim', no: 'Não',
+      activate: 'Ativar',
+      tabHome: 'Início', tabParks: 'Parques', tabItin: 'Roteiro', tabDine: 'Comer', tabSettings: 'Config',
+      home: 'Início', parks: 'Parques', itin: 'Roteiro', dine: 'Comer', settings: 'Configurações',
+      countdown: 'Faltam',
+      days: 'dias', day: 'dia',
+      today: 'Hoje',
+      noTripYet: 'Sua viagem ainda não começou',
+      tripEnded: 'Sua viagem já terminou. Bora planejar outra? 😄',
+      dashWelcome: 'Bem-vindo à sua viagem',
+      activeProfile: 'Perfil ativo',
+      switchProfile: 'Trocar perfil',
+      parksPicked: 'Parques selecionados',
+      mustDos: 'Must-dos favoritadas',
+      doneCount: 'Atrações feitas',
+      pickDay: 'Dia',
+      regenerate: 'Regerar roteiro',
+      autoSchedule: 'Distribuir automaticamente',
+      noItin: 'Nenhum dia no roteiro ainda. Escolha os parques por dia abaixo.',
+      pickPark: 'Escolher parque',
+      pickParkPerDay: 'Escolha um parque para cada dia',
+      moreOptions: 'Mais opções',
+      markDone: 'Marcar feito', unmarkDone: 'Desmarcar',
+      name: 'Nome', age: 'Idade', heightCm: 'Altura (cm)',
+      profileHint: 'Deixe a altura em branco se não souber. Crianças baixinhas talvez não possam em alguns brinquedos.',
+      prefIntense: 'Curte radicais',
+      prefFamily: 'Prefere família',
+      prefShow: 'Gosta de shows e paradas',
+      prefCharacter: 'Gosta de encontrar personagens',
+      mobility: 'Restrição de mobilidade',
+      close: 'Fechar',
+      filterAll: 'Tudo', filterThrill: 'Radical', filterFamily: 'Família', filterKids: 'Infantil', filterShow: 'Show',
+      openIn: 'Abrir em', mapsApp: 'app de mapas',
+      appSettings: 'Configurações', language: 'Idioma', resetAll: 'Resetar o app',
+      confirmReset: 'Tem certeza? Isso apaga toda sua viagem.',
+      exported: 'Dados copiados pra área de transferência',
+      sortBy: 'Ordenar por', sortPriority: 'Prioridade', sortAZ: 'A-Z', sortHeight: 'Altura',
+      heightOk: 'Altura OK para o perfil ativo',
+      heightNo: 'Altura insuficiente para o perfil ativo',
+      noGps: 'GPS indisponível. Toque para tentar de novo.',
+      gpsOn: 'GPS ligado',
+      gpsOff: 'GPS desligado',
+      distanceTo: 'Distância até',
+      nearestPark: 'Parque mais próximo',
+      km: 'km', m: 'm',
+      perDayBudget: '~',
+      finishLabel: 'Começar',
+      pickOnePark: 'Selecione ao menos um parque',
+      needName: 'Preencha o nome de todos os perfis',
+      addedToItin: 'Adicionada ao roteiro',
+      removedFromItin: 'Removida do roteiro',
+      favorited: 'Favorito marcado',
+      unfavorited: 'Favorito removido',
+      llLabel: 'LL',
+      showAllAttr: 'Mostrar tudo', hideRestricted: 'Ocultar acima da altura',
+      tabDineSub: 'Restaurantes temáticos',
+      dineCharacter: 'Com personagens',
+      dineTableLab: 'Reserva (table)',
+      dineQuickLab: 'Rápido',
+      reserveTip: 'Reserve em disneyworld.com ou pelo app My Disney Experience com 60 dias de antecedência. Universal usa o Universal Orlando Resort app.',
+      dayOff: 'Dia sem parque',
+      freeDay: 'Descanso / piscina / compras',
+      generateTitle: 'Roteiro gerado automaticamente',
+      generateHint: 'Distribui as atrações favoritadas por dia e parque. Você pode editar manualmente depois.',
+      openingTime: 'Abertura',
+      closingTime: 'Fechamento',
+      morning: 'Manhã', afternoon: 'Tarde', evening: 'Noite',
+      mustHave: 'Deve fazer',
+      nice: 'Legal',
+      extra: 'Se der tempo',
+      profileName: 'Perfil',
+      editProfile: 'Editar perfis',
+      clickToEdit: 'Toque para editar',
+      deleteProfile: 'Remover',
+      save: 'Salvar',
+      quickHeight: 'Restrição rápida',
+      noAttrForProfile: 'Nenhuma atração compatível com o perfil ativo neste parque. Troque o perfil ou ajuste filtros.',
+      tipTitle: 'Dica do dia',
+      pwaInstallHint: 'Instalar como app: toque no botão de compartilhar do seu navegador e escolha "Adicionar à Tela de Início".'
+    },
+    en: {
+      onboardingTitle: 'OTP — Let\'s plan your trip',
+      welcomeTitle: 'Welcome to OTP',
+      welcomeSub: 'Your smart planner for Disney, Universal and Epic Universe — built for the whole family.',
+      welcomeStartCue: 'Let\'s start by choosing your language 👇',
+      welcomeNote: 'Everything stays on your phone. Nothing leaves your device.',
+      featParks: '7 parks', featParksD: 'Disney + Universal + Epic Universe',
+      featProfiles: 'Multiple profiles', featProfilesD: 'Each person with height and taste',
+      featSmart: 'Auto itinerary', featSmartD: 'Spreads attractions across days',
+      featGps: 'Built-in GPS', featGpsD: 'Shows the closest park',
+      parksTipLab: 'Tip:',
+      parksTipText: 'Park Hopper lets you hop multiple parks per day (Disney). Universal has Park-to-Park (US ⇄ IOA) for the Hogwarts Express.',
+      parkDaysHint: 'How many days of your trip you\'ll be in the parks',
+      stepLangTitle: 'Which language do you prefer?',
+      stepLangSub: 'You can change this later in settings.',
+      stepTripTitle: 'Trip dates',
+      stepTripSub: 'To build your day-by-day itinerary.',
+      stepGroupTitle: 'Who\'s coming?',
+      stepGroupSub: 'Total people and number of kids.',
+      stepProfilesTitle: 'Group profiles',
+      stepProfilesSub: 'Each person picks what they like. The app filters attractions.',
+      stepParksTitle: 'Which parks will you visit?',
+      stepParksSub: 'Pick at least one. Only selected parks show up in your plan.',
+      stepHotelTitle: 'Lodging',
+      stepHotelSub: 'Helps suggest transport and hours.',
+      stepTicketTitle: 'Tickets',
+      stepTicketSub: 'If unsure, pick "Decide later".',
+      stepFinalTitle: 'Final details',
+      stepFinalSub: 'Location and food.',
+      arrive: 'Arrival', depart: 'Departure', tripDaysLab: 'Total days:',
+      parkDays: 'Park days (how many days using tickets)',
+      totalPeople: 'Total people', numKids: 'Children under 12',
+      groupHint: 'Next step: create a profile per person (with height and preferences).',
+      addProfile: '+ Add person',
+      hotelDisney: 'Disney Resort', hotelUniversal: 'Universal Resort', hotelOff: 'Off-site hotel',
+      hotelName: 'Hotel/area name (optional)',
+      ticketType: 'Type', tkt1Park: '1 park/day', tktUnd: 'Decide later',
+      fastpass: 'Lightning Lane / Genie+ / Express Pass', explain: 'Explain it',
+      llWhatTitle: 'What is Lightning Lane?',
+      llWhatText: 'Paid service at Disney (Lightning Lane Multi Pass / Single Pass) and Universal (Express Pass) that skips the long lines. Worth it on busy days, especially summer and holidays. You can decide later.',
+      useGps: 'Use GPS?',
+      useGpsSub: 'Shows your position on map and suggests nearby attractions.',
+      testGps: 'Test GPS now',
+      dineStyle: 'Dining style',
+      dineQuick: 'Quick service', dineTable: 'Table service', dineChar: 'Character dining', dineSnack: 'Snacks only',
+      dineRestr: 'Dietary restrictions (optional)',
+      back: 'Back', next: 'Next', finish: 'Start',
+      yes: 'Yes', no: 'No',
+      activate: 'Activate',
+      tabHome: 'Home', tabParks: 'Parks', tabItin: 'Plan', tabDine: 'Eat', tabSettings: 'Settings',
+      home: 'Home', parks: 'Parks', itin: 'Itinerary', dine: 'Eat', settings: 'Settings',
+      countdown: 'Countdown',
+      days: 'days', day: 'day',
+      today: 'Today',
+      noTripYet: 'Your trip hasn\'t started yet',
+      tripEnded: 'Trip is over. Ready for another? 😄',
+      dashWelcome: 'Welcome to your trip',
+      activeProfile: 'Active profile',
+      switchProfile: 'Switch profile',
+      parksPicked: 'Parks picked',
+      mustDos: 'Favorite attractions',
+      doneCount: 'Attractions done',
+      pickDay: 'Day',
+      regenerate: 'Regenerate',
+      autoSchedule: 'Auto-schedule',
+      noItin: 'No itinerary yet. Pick a park per day below.',
+      pickPark: 'Pick park',
+      pickParkPerDay: 'Pick a park for each day',
+      moreOptions: 'More options',
+      markDone: 'Mark done', unmarkDone: 'Unmark',
+      name: 'Name', age: 'Age', heightCm: 'Height (cm)',
+      profileHint: 'Leave height blank if you don\'t know. Short kids may not fit some rides.',
+      prefIntense: 'Likes thrills',
+      prefFamily: 'Prefers family rides',
+      prefShow: 'Likes shows and parades',
+      prefCharacter: 'Likes meeting characters',
+      mobility: 'Mobility restriction',
+      close: 'Close',
+      filterAll: 'All', filterThrill: 'Thrill', filterFamily: 'Family', filterKids: 'Kids', filterShow: 'Show',
+      openIn: 'Open in', mapsApp: 'maps',
+      appSettings: 'Settings', language: 'Language', resetAll: 'Reset the app',
+      confirmReset: 'Sure? This erases your whole trip.',
+      exported: 'Copied to clipboard',
+      sortBy: 'Sort', sortPriority: 'Priority', sortAZ: 'A-Z', sortHeight: 'Height',
+      heightOk: 'Height OK for active profile',
+      heightNo: 'Height too low for active profile',
+      noGps: 'GPS unavailable. Tap to retry.',
+      gpsOn: 'GPS on',
+      gpsOff: 'GPS off',
+      distanceTo: 'Distance to',
+      nearestPark: 'Nearest park',
+      km: 'km', m: 'm',
+      perDayBudget: '~',
+      finishLabel: 'Start',
+      pickOnePark: 'Pick at least one park',
+      needName: 'All profiles need a name',
+      addedToItin: 'Added to itinerary',
+      removedFromItin: 'Removed from itinerary',
+      favorited: 'Favorited',
+      unfavorited: 'Unfavorited',
+      llLabel: 'LL',
+      showAllAttr: 'Show all', hideRestricted: 'Hide above height',
+      tabDineSub: 'Themed restaurants',
+      dineCharacter: 'Character',
+      dineTableLab: 'Reservation',
+      dineQuickLab: 'Quick',
+      reserveTip: 'Book on disneyworld.com or My Disney Experience app 60 days ahead. Universal uses the Universal Orlando Resort app.',
+      dayOff: 'Rest day',
+      freeDay: 'Pool / shopping / downtime',
+      generateTitle: 'Auto-generated itinerary',
+      generateHint: 'Distributes favorited attractions across days and parks. You can edit after.',
+      openingTime: 'Open',
+      closingTime: 'Close',
+      morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening',
+      mustHave: 'Must do',
+      nice: 'Nice to have',
+      extra: 'If time allows',
+      profileName: 'Profile',
+      editProfile: 'Edit profiles',
+      clickToEdit: 'Tap to edit',
+      deleteProfile: 'Delete',
+      save: 'Save',
+      quickHeight: 'Height filter',
+      noAttrForProfile: 'No attractions match the active profile here. Switch profile or clear filters.',
+      tipTitle: 'Tip of the day',
+      pwaInstallHint: 'Install as app: tap your browser\'s share button and choose "Add to Home Screen".'
+    }
+  };
+
+  /* ============================================================
+     STATE & STORAGE
+     ============================================================ */
+  const STORAGE_KEY = 'orlandoTripState.v1';
+
+  const defaultState = () => ({
+    lang: 'pt',
+    onboardingDone: false,
+    trip: {
+      arrive: null,
+      depart: null,
+      parkDays: 0
+    },
+    group: {
+      total: 1,
+      kids: 0
+    },
+    profiles: [],         // {id, name, age, heightCm, prefs:{thrill,family,show,character}, mobility:bool}
+    activeProfileId: null,
+    parks: [],            // ids
+    hotel: { type: 'hotel', name: '' },
+    tickets: { type: 'undecided', fastpass: 'explain' },
+    gpsEnabled: true,
+    dining: { styles: [], restrictions: '' },
+    favorites: {},        // attractionId -> true
+    done: {},             // attractionId -> true
+    itinerary: {}         // dayIndex -> { parkId, slots:[{attractionId, time}] }
+  });
+
+  let state = loadState();
+  let gpsWatchId = null;
+  let gpsPos = null;
+  let currentTab = 'home';
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaultState(), parsed);
+    } catch (e) {
+      console.warn('state load failed', e);
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.warn('state save failed', e);
+    }
+  }
+
+  function t(key) {
+    return I18N[state.lang][key] ?? I18N.pt[key] ?? key;
+  }
+  function parkName(id) {
+    const p = PARKS.find(x => x.id === id);
+    return p ? p.name[state.lang] || p.name.pt : id;
+  }
+  function attrName(attr) {
+    return attr.name[state.lang] || attr.name.pt;
+  }
+  function attrDesc(attr) {
+    return (attr.desc && (attr.desc[state.lang] || attr.desc.pt)) || '';
+  }
+
+  /* ============================================================
+     UTILITIES
+     ============================================================ */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
+
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._to);
+    el._to = setTimeout(() => el.classList.remove('show'), 1600);
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso + 'T12:00:00');
+    return d.toLocaleDateString(state.lang === 'pt' ? 'pt-BR' : 'en-US',
+      { weekday: 'short', day: '2-digit', month: 'short' });
+  }
+
+  function dateRange(aIso, bIso) {
+    if (!aIso || !bIso) return [];
+    const a = new Date(aIso + 'T12:00:00');
+    const b = new Date(bIso + 'T12:00:00');
+    const out = [];
+    let d = new Date(a);
+    while (d <= b) {
+      out.push(d.toISOString().slice(0, 10));
+      d.setDate(d.getDate() + 1);
+    }
+    return out;
+  }
+
+  function daysUntil(iso) {
+    if (!iso) return null;
+    const now = new Date(); now.setHours(0,0,0,0);
+    const d = new Date(iso + 'T00:00:00');
+    return Math.round((d - now) / 86400000);
+  }
+
+  function haversineKm(a, b) {
+    if (!a || !b) return null;
+    const R = 6371;
+    const dLat = (b.lat - a.lat) * Math.PI / 180;
+    const dLng = (b.lng - a.lng) * Math.PI / 180;
+    const la1 = a.lat * Math.PI / 180;
+    const la2 = b.lat * Math.PI / 180;
+    const h = Math.sin(dLat / 2) ** 2 + Math.sin(dLng / 2) ** 2 * Math.cos(la1) * Math.cos(la2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  function formatDistance(km) {
+    if (km == null) return '—';
+    if (km < 1) return Math.round(km * 1000) + ' ' + t('m');
+    return km.toFixed(1) + ' ' + t('km');
+  }
+
+  function activeProfile() {
+    return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0] || null;
+  }
+
+  function profileFitsAttr(profile, attr) {
+    if (!profile) return true;
+    if (attr.heightCm > 0 && profile.heightCm && profile.heightCm < attr.heightCm) return false;
+    if (profile.prefs) {
+      if (attr.type === 'thrill' && profile.prefs.thrill === false && profile.prefs.family) {
+        // aceita mesmo assim se for também family -- nosso dataset marca tipo único
+        return false;
+      }
+      if (attr.type === 'kids' && profile.prefs.family === false && !profile.prefs.thrill) {
+        // crianças ainda podem ser escolha
+      }
+      if (attr.type === 'show' && profile.prefs.show === false) return false;
+    }
+    return true;
+  }
+
+  function translate() {
+    $$('[data-t]').forEach(el => {
+      const key = el.getAttribute('data-t');
+      const txt = t(key);
+      if (txt && txt !== key) el.textContent = txt;
+    });
+    document.documentElement.lang = state.lang === 'pt' ? 'pt-BR' : 'en';
+    const flag = $('#ob-langflag');
+    if (flag) flag.textContent = state.lang === 'pt' ? '🇧🇷' : '🇺🇸';
+  }
+
+  /* ============================================================
+     ONBOARDING
+     ============================================================ */
+  let obStep = 1;
+  const OB_STEPS = 8;
+
+  function updateObProgress() {
+    $('#ob-stepcount').textContent = `${obStep} / ${OB_STEPS}`;
+    $('#ob-progress').style.width = `${(obStep / OB_STEPS) * 100}%`;
+    $$('.ob-step').forEach(el => {
+      el.classList.toggle('active', Number(el.dataset.step) === obStep);
+    });
+    $('#ob-back').toggleAttribute('disabled', obStep === 1);
+    const nextBtn = $('#ob-next');
+    if (obStep === OB_STEPS) {
+      nextBtn.textContent = t('finish');
+    } else {
+      nextBtn.textContent = t('next');
+    }
+  }
+
+  function obNext() {
+    if (!validateStep(obStep)) return;
+    if (obStep < OB_STEPS) {
+      obStep++;
+      updateObProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      finishOnboarding();
+    }
+  }
+
+  function obBack() {
+    if (obStep > 1) {
+      obStep--;
+      updateObProgress();
+    }
+  }
+
+  function validateStep(step) {
+    if (step === 2) {
+      const a = $('#f-arrive').value, b = $('#f-depart').value, p = Number($('#f-parkdays').value);
+      if (!a || !b) { toast(t('arrive') + ' + ' + t('depart')); return false; }
+      if (new Date(b) < new Date(a)) { toast('📅'); return false; }
+      if (!p || p < 1) { toast(t('parkDays')); return false; }
+      state.trip = { arrive: a, depart: b, parkDays: p };
+    }
+    if (step === 3) {
+      const tot = Number($('#f-total').value), kd = Number($('#f-kids').value);
+      if (!tot || tot < 1) { toast(t('totalPeople')); return false; }
+      state.group = { total: tot, kids: kd || 0 };
+      ensureProfilesMatch();
+      renderProfiles();
+    }
+    if (step === 4) {
+      const bad = state.profiles.find(p => !p.name || !p.name.trim());
+      if (bad) { toast(t('needName')); return false; }
+      if (!state.activeProfileId && state.profiles[0]) state.activeProfileId = state.profiles[0].id;
+    }
+    if (step === 5) {
+      const picks = $$('[name=parkpick]:checked').map(el => el.value);
+      if (picks.length === 0) { toast(t('pickOnePark')); return false; }
+      state.parks = picks;
+    }
+    if (step === 6) {
+      const h = ($('[name=htype]:checked') || {}).value || 'hotel';
+      state.hotel = { type: h, name: $('#f-hotelname').value.trim() };
+    }
+    if (step === 7) {
+      const tk = ($('[name=tkt]:checked') || {}).value || 'undecided';
+      const ll = ($('[name=llp]:checked') || {}).value || 'explain';
+      state.tickets = { type: tk, fastpass: ll };
+    }
+    if (step === 8) {
+      state.gpsEnabled = (($('[name=gps]:checked') || {}).value) === 'yes';
+      state.dining.styles = $$('[name=dine]:checked').map(el => el.value);
+      state.dining.restrictions = $('#f-restr').value.trim();
+    }
+    saveState();
+    return true;
+  }
+
+  function ensureProfilesMatch() {
+    const target = state.group.total;
+    // if existing count > target, trim
+    if (state.profiles.length > target) state.profiles = state.profiles.slice(0, target);
+    // if < target, fill in
+    while (state.profiles.length < target) {
+      const idx = state.profiles.length;
+      const isKid = idx < state.group.kids;
+      state.profiles.push({
+        id: 'p' + Date.now() + '_' + idx,
+        name: '',
+        age: isKid ? 7 : 30,
+        heightCm: isKid ? 120 : 170,
+        prefs: {
+          thrill: !isKid,
+          family: true,
+          show: true,
+          character: isKid
+        },
+        mobility: false
+      });
+    }
+    if (!state.activeProfileId) state.activeProfileId = state.profiles[0].id;
+  }
+
+  function renderProfiles() {
+    const root = $('#profiles-container');
+    root.innerHTML = '';
+    state.profiles.forEach((p, idx) => {
+      const isKid = idx < state.group.kids;
+      const wrap = document.createElement('div');
+      wrap.className = 'profile-card';
+      wrap.innerHTML = `
+        <h4>${isKid ? '🧒' : '🧑'} ${t('profileName')} ${idx + 1} ${isKid ? '(kid)' : ''}</h4>
+        <div class="row-2" style="margin-bottom:10px">
+          <label class="field"><span class="lab">${t('name')}</span>
+            <input class="input" type="text" data-pf="name" data-idx="${idx}" value="${p.name || ''}" placeholder="${t('name')}..." />
+          </label>
+          <label class="field"><span class="lab">${t('age')}</span>
+            <input class="input" type="number" data-pf="age" data-idx="${idx}" value="${p.age}" min="0" max="120" inputmode="numeric" />
+          </label>
+        </div>
+        <label class="field" style="margin-bottom:10px"><span class="lab">${t('heightCm')}</span>
+          <input class="input" type="number" data-pf="heightCm" data-idx="${idx}" value="${p.heightCm || ''}" min="50" max="220" inputmode="numeric" />
+        </label>
+        <div class="chipbox">
+          <label><input type="checkbox" data-pf="prefs.thrill" data-idx="${idx}" ${p.prefs.thrill ? 'checked' : ''} /><span>🎢 ${t('prefIntense')}</span></label>
+          <label><input type="checkbox" data-pf="prefs.family" data-idx="${idx}" ${p.prefs.family ? 'checked' : ''} /><span>👨‍👩‍👧 ${t('prefFamily')}</span></label>
+          <label><input type="checkbox" data-pf="prefs.show" data-idx="${idx}" ${p.prefs.show ? 'checked' : ''} /><span>🎭 ${t('prefShow')}</span></label>
+          <label><input type="checkbox" data-pf="prefs.character" data-idx="${idx}" ${p.prefs.character ? 'checked' : ''} /><span>🐭 ${t('prefCharacter')}</span></label>
+          <label><input type="checkbox" data-pf="mobility" data-idx="${idx}" ${p.mobility ? 'checked' : ''} /><span>♿ ${t('mobility')}</span></label>
+        </div>
+      `;
+      root.appendChild(wrap);
+    });
+    $$('[data-pf]', root).forEach(el => {
+      el.addEventListener('change', e => {
+        const path = el.dataset.pf;
+        const idx = Number(el.dataset.idx);
+        const val = el.type === 'checkbox' ? el.checked :
+                    el.type === 'number' ? Number(el.value) : el.value;
+        const target = state.profiles[idx];
+        if (!target) return;
+        if (path.includes('.')) {
+          const [a, b] = path.split('.');
+          target[a] = target[a] || {};
+          target[a][b] = val;
+        } else {
+          target[path] = val;
+        }
+        saveState();
+      });
+      el.addEventListener('input', e => {
+        if (el.type === 'text') {
+          const idx = Number(el.dataset.idx);
+          state.profiles[idx].name = el.value;
+          saveState();
+        }
+      });
+    });
+  }
+
+  function renderParksPick() {
+    const root = $('#parks-pick');
+    root.innerHTML = PARKS.map(p => `
+      <label>
+        <input type="checkbox" name="parkpick" value="${p.id}" ${state.parks.includes(p.id) ? 'checked' : ''} />
+        <span>${p.emoji} ${p.name[state.lang]}</span>
+      </label>
+    `).join('');
+  }
+
+  function setupOnboarding() {
+    $$('[data-pick-lang]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.lang = btn.dataset.pickLang;
+        saveState();
+        translate();
+        obStep = 2;
+        updateObProgress();
+      });
+    });
+    $('#ob-next').addEventListener('click', obNext);
+    $('#ob-back').addEventListener('click', obBack);
+
+    // pre-fill from state
+    if (state.trip.arrive) $('#f-arrive').value = state.trip.arrive;
+    if (state.trip.depart) $('#f-depart').value = state.trip.depart;
+    if (state.trip.parkDays) $('#f-parkdays').value = state.trip.parkDays;
+    if (state.group.total) $('#f-total').value = state.group.total;
+    if (state.group.kids) $('#f-kids').value = state.group.kids;
+
+    function updateDaysPreview() {
+      const a = $('#f-arrive').value, b = $('#f-depart').value;
+      if (a && b) {
+        const days = dateRange(a, b).length;
+        $('#days-preview').style.display = 'block';
+        $('#days-total').textContent = days;
+        if (!$('#f-parkdays').value) $('#f-parkdays').value = Math.max(1, days - 1);
+      }
+    }
+    $('#f-arrive').addEventListener('change', updateDaysPreview);
+    $('#f-depart').addEventListener('change', updateDaysPreview);
+
+    $('#add-profile').addEventListener('click', () => {
+      state.group.total += 1;
+      $('#f-total').value = state.group.total;
+      ensureProfilesMatch();
+      renderProfiles();
+      saveState();
+    });
+
+    $$('[name=llp]').forEach(r => {
+      r.addEventListener('change', () => {
+        $('#ll-info').style.display = r.value === 'explain' && r.checked ? 'block' : 'none';
+      });
+    });
+    $('#ll-info').style.display = state.tickets.fastpass === 'explain' ? 'block' : 'none';
+
+    $('#test-gps').addEventListener('click', async () => {
+      const el = $('#gps-status');
+      el.textContent = '⏳ ' + (state.lang === 'pt' ? 'Testando…' : 'Testing…');
+      try {
+        const pos = await getGpsOnce();
+        el.textContent = `✅ ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+        el.style.color = 'var(--success)';
+        gpsPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      } catch (e) {
+        el.textContent = '❌ ' + (e && e.message ? e.message : t('noGps'));
+        el.style.color = 'var(--danger)';
+      }
+    });
+
+    if (state.parks.length) {
+      // pre-select in step 5
+    }
+    renderParksPick();
+
+    // pre-select hotel and tickets
+    if (state.hotel.type) {
+      const r = document.querySelector(`[name=htype][value="${state.hotel.type}"]`);
+      if (r) r.checked = true;
+      $('#f-hotelname').value = state.hotel.name || '';
+    }
+    if (state.tickets.type) {
+      const r = document.querySelector(`[name=tkt][value="${state.tickets.type}"]`);
+      if (r) r.checked = true;
+    }
+    if (state.tickets.fastpass) {
+      const r = document.querySelector(`[name=llp][value="${state.tickets.fastpass}"]`);
+      if (r) r.checked = true;
+    }
+
+    // pre-fill profiles
+    if (state.profiles.length) renderProfiles();
+
+    updateObProgress();
+  }
+
+  function finishOnboarding() {
+    state.onboardingDone = true;
+    saveState();
+    $('#onboarding').classList.add('hidden');
+    $('#app').style.display = 'block';
+    setupApp();
+  }
+
+  /* ============================================================
+     GPS
+     ============================================================ */
+  function getGpsOnce() {
+    return new Promise((resolve, reject) => {
+      if (!('geolocation' in navigator)) { reject(new Error('Geolocation not supported')); return; }
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: true, timeout: 8000, maximumAge: 30000
+      });
+    });
+  }
+
+  function startGpsWatch() {
+    if (!('geolocation' in navigator)) {
+      updateGpsUi(false, t('noGps'));
+      return;
+    }
+    if (gpsWatchId != null) return;
+    try {
+      gpsWatchId = navigator.geolocation.watchPosition(
+        pos => {
+          gpsPos = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy };
+          const near = nearestPark();
+          const txt = `📍 ${t('gpsOn')}` + (near ? ` · ${t('nearestPark')}: ${near.park.emoji} ${near.park.name[state.lang]} (${formatDistance(near.km)})` : '');
+          updateGpsUi(true, txt);
+        },
+        err => {
+          updateGpsUi(false, '❌ ' + (err.message || t('noGps')));
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 }
+      );
+    } catch (e) {
+      updateGpsUi(false, t('noGps'));
+    }
+  }
+
+  function stopGpsWatch() {
+    if (gpsWatchId != null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(gpsWatchId);
+      gpsWatchId = null;
+    }
+    gpsPos = null;
+    updateGpsUi(false, '📍 ' + t('gpsOff'));
+  }
+
+  function nearestPark() {
+    if (!gpsPos) return null;
+    let best = null;
+    PARKS.forEach(p => {
+      const d = haversineKm(gpsPos, p.center);
+      if (best == null || d < best.km) best = { park: p, km: d };
+    });
+    return best;
+  }
+
+  function updateGpsUi(on, text) {
+    const bar = $('#gps-bar');
+    const txt = $('#gps-text');
+    if (bar) bar.classList.toggle('on', !!on);
+    if (txt) txt.textContent = text;
+    const btn = $('#btn-gps-toggle');
+    if (btn) btn.querySelector('span').textContent = on ? t('gpsOff').replace('📍 ','') : t('activate');
+  }
+
+  /* ============================================================
+     MAIN APP — tabs & views
+     ============================================================ */
+  function setupApp() {
+    translate();
+    updateGpsUi(false, '📍 ' + t('gpsOff'));
+    if (state.gpsEnabled) startGpsWatch();
+
+    $$('.tabs button').forEach(b => {
+      b.addEventListener('click', () => selectTab(b.dataset.tab));
+    });
+
+    $('#btn-gps-toggle').addEventListener('click', () => {
+      state.gpsEnabled = !state.gpsEnabled;
+      saveState();
+      if (state.gpsEnabled) startGpsWatch(); else stopGpsWatch();
+    });
+
+    $('#btn-lang').addEventListener('click', () => {
+      state.lang = state.lang === 'pt' ? 'en' : 'pt';
+      saveState();
+      translate();
+      renderActiveView();
+      refreshHeader();
+    });
+
+    $('#btn-settings').addEventListener('click', () => selectTab('settings'));
+
+    $('#btn-profile-switch').addEventListener('click', openProfileSwitcher);
+
+    refreshHeader();
+    renderActiveView();
+  }
+
+  function selectTab(name) {
+    currentTab = name;
+    $$('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    $$('.view').forEach(v => v.classList.add('hidden'));
+    $('#view-' + (name === 'itin' ? 'itin' : name === 'settings' ? 'settings' : name === 'dine' ? 'dine' : name === 'parks' ? 'parks' : 'home')).classList.remove('hidden');
+    const titles = { home: t('home'), parks: t('parks'), itin: t('itin'), dine: t('dine'), settings: t('settings') };
+    $('#screen-title').innerHTML = `<span class="dot"></span>${titles[name] || 'OTP'}`;
+    renderActiveView();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function renderActiveView() {
+    switch (currentTab) {
+      case 'home': renderHome(); break;
+      case 'parks': renderParks(); break;
+      case 'itin': renderItinerary(); break;
+      case 'dine': renderDining(); break;
+      case 'settings': renderSettings(); break;
+    }
+  }
+
+  function refreshHeader() {
+    const p = activeProfile();
+    const nm = $('#active-name');
+    const av = $('#active-avatar');
+    if (p) {
+      nm.textContent = p.name || 'Perfil';
+      av.textContent = (p.age < 12 ? '🧒' : '🧑');
+    } else {
+      nm.textContent = '—';
+    }
+  }
+
+  /* ==================== VIEW: HOME ==================== */
+  function renderHome() {
+    const root = $('#view-home');
+    const arrive = state.trip.arrive, depart = state.trip.depart;
+    const du = arrive ? daysUntil(arrive) : null;
+    let countdown = '';
+    if (du != null) {
+      if (du > 0) countdown = `<div class="tiny muted">${t('countdown')}</div><div style="font-size:26px; font-weight:800;">${du} ${du === 1 ? t('day') : t('days')}</div>`;
+      else if (du === 0) countdown = `<div class="tiny muted">${t('today')}</div><div style="font-size:26px; font-weight:800;">🎉</div>`;
+      else {
+        const dd = daysUntil(depart);
+        if (dd != null && dd >= 0) countdown = `<div class="tiny muted">${state.lang==='pt'?'Em viagem':'On trip'}</div><div style="font-size:26px; font-weight:800;">🏖️</div>`;
+        else countdown = `<div class="tiny muted">${t('tripEnded')}</div>`;
+      }
+    } else {
+      countdown = `<div class="tiny muted">${t('noTripYet')}</div>`;
+    }
+
+    const total = Object.keys(state.favorites).length;
+    const doneN = Object.keys(state.done).length;
+    const dateStr = arrive && depart ? `${fmtDate(arrive)} → ${fmtDate(depart)}` : '—';
+
+    // Today's plan
+    let todayCard = '';
+    const dates = dateRange(arrive, depart);
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayIdx = dates.indexOf(todayIso);
+    if (todayIdx >= 0) {
+      const plan = state.itinerary[todayIdx];
+      if (plan) {
+        const park = PARKS.find(p => p.id === plan.parkId);
+        todayCard = `
+          <div class="card day-card" style="position:relative;">
+            <div class="row between" style="position:relative;">
+              <div><strong>${t('today')}:</strong> ${park ? park.emoji + ' ' + park.name[state.lang] : '—'}</div>
+              <button class="btn small ghost" onclick="(${() => selectTab('itin')})()">${t('itin')}</button>
+            </div>
+            <div class="tiny muted" style="position:relative;">${(plan.slots || []).length} ${state.lang==='pt'?'atrações programadas':'activities'}</div>
+          </div>
+        `;
+      }
+    }
+
+    const profList = state.profiles.map(p => `
+      <button class="profile-pill" data-switch="${p.id}" style="${p.id===state.activeProfileId?'border-color:var(--primary);':''}">${p.age<12?'🧒':'🧑'} ${p.name||'—'}</button>
+    `).join('');
+
+    const parkEmojis = state.parks.map(id => {
+      const p = PARKS.find(x => x.id === id);
+      return p ? p.emoji : '';
+    }).join(' ');
+
+    const tip = getRandomTip();
+
+    root.innerHTML = `
+      <div class="screen">
+        <div class="card glow" style="margin-bottom: 12px;">
+          ${countdown}
+          <div class="tiny muted" style="margin-top:4px">${dateStr}</div>
+          <div style="margin-top:10px;" class="row">${parkEmojis}</div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom:12px">
+          <div class="kpi"><div class="val">${state.parks.length}</div><div class="lab">${t('parksPicked')}</div></div>
+          <div class="kpi"><div class="val">${total}</div><div class="lab">${t('mustDos')}</div></div>
+          <div class="kpi"><div class="val">${doneN}</div><div class="lab">${t('doneCount')}</div></div>
+          <div class="kpi"><div class="val">${state.profiles.length}</div><div class="lab">${state.lang==='pt'?'Pessoas':'People'}</div></div>
+        </div>
+
+        ${todayCard}
+
+        <div class="card" style="margin-top:12px;">
+          <div class="row between" style="margin-bottom:8px;">
+            <strong>${t('activeProfile')}</strong>
+            <button class="btn small ghost" id="btn-edit-profiles">${t('editProfile')}</button>
+          </div>
+          <div class="chipbox" style="flex-wrap:wrap">${profList}</div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <div class="row between">
+            <strong>💡 ${t('tipTitle')}</strong>
+          </div>
+          <div class="muted" style="margin-top:6px;">${tip}</div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <strong>📱 PWA</strong>
+          <div class="muted" style="margin-top:6px;">${t('pwaInstallHint')}</div>
+        </div>
+      </div>
+    `;
+
+    $$('[data-switch]', root).forEach(b => {
+      b.addEventListener('click', () => {
+        state.activeProfileId = b.dataset.switch;
+        saveState();
+        refreshHeader();
+        renderActiveView();
+      });
+    });
+    $('#btn-edit-profiles').addEventListener('click', openProfileEditor);
+  }
+
+  function getRandomTip() {
+    const tips = state.lang === 'pt' ? [
+      'Chegue 30 min antes do rope drop (abertura). Primeiros 90 minutos valem horas depois.',
+      'Baixe o My Disney Experience e o Universal Orlando Resort antes de viajar. Internet lá é fraca.',
+      'Quinta e sexta são os dias mais cheios. Se puder, vá Magic Kingdom na terça.',
+      'Na Epcot, faça as atrações de manhã e o World Showcase à tarde.',
+      'Universal Studios fecha mais cedo que os parques Disney. Planeje jantar no CityWalk.',
+      'Guardar um lugar pro Happily Ever After? 45 min antes na área Rapunzel/Toontown Plaza.',
+      'Epic Universe é novo e vai ficar lotado — chegue na abertura e comece pelo Super Nintendo World.',
+      'Avatar Flight of Passage rende Lightning Lane só pela manhã na maioria dos dias.',
+      'VelociCoaster é o mais radical. Se fizer Hagrid\'s, vá direto quando abre.',
+      'Reserve restaurantes com 60 dias de antecedência no app My Disney Experience.'
+    ] : [
+      'Arrive 30 min before rope drop. First 90 min = 3x the throughput.',
+      'Download My Disney Experience and Universal Orlando Resort before traveling.',
+      'Thursdays and Fridays are busiest. If possible hit Magic Kingdom on a Tuesday.',
+      'At Epcot, rides first (morning), World Showcase in afternoon.',
+      'Universal closes earlier than Disney parks. Plan dinner at CityWalk.',
+      'To save a spot for Happily Ever After, arrive 45 min early near Rapunzel/Toontown Plaza.',
+      'Epic Universe is new and will be packed — be at rope drop and head to Super Nintendo World first.',
+      'Avatar Flight of Passage Lightning Lane sells out by morning most days.',
+      'VelociCoaster is the most intense. If doing Hagrid\'s, go right at open.',
+      'Book dining 60 days ahead via My Disney Experience.'
+    ];
+    return tips[Math.floor(Math.random() * tips.length)];
+  }
+
+  /* ==================== VIEW: PARKS ==================== */
+  let selectedParkId = null;
+  let parkFilter = 'all';
+  let hideRestricted = false;
+
+  function renderParks() {
+    const root = $('#view-parks');
+    const pickedParks = PARKS.filter(p => state.parks.includes(p.id));
+    if (!selectedParkId && pickedParks[0]) selectedParkId = pickedParks[0].id;
+
+    const parkListHtml = pickedParks.map(p => `
+      <div class="park-card ${p.id===selectedParkId?'selected':''}" data-park="${p.id}" style="--park-accent:${p.color};">
+        <div class="park-emoji">${p.emoji}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="park-name">${p.name[state.lang]}</div>
+          <div class="park-sub">${p.operator === 'disney' ? '🏰 Disney' : '🎬 Universal'} · ${ATTRACTIONS.filter(a=>a.parkId===p.id).length} ${state.lang==='pt'?'atrações':'attractions'}</div>
+        </div>
+        <div class="park-arrow">›</div>
+      </div>
+    `).join('');
+
+    const park = PARKS.find(p => p.id === selectedParkId);
+    const gpsInfo = gpsPos && park ? `<div class="tiny muted">${t('distanceTo')} ${park.name[state.lang]}: <strong>${formatDistance(haversineKm(gpsPos, park.center))}</strong></div>` : '';
+
+    const filterSeg = `
+      <div class="seg" style="margin: 10px 0;">
+        <label><input type="radio" name="pfilter" value="all" ${parkFilter==='all'?'checked':''}><span>${t('filterAll')}</span></label>
+        <label><input type="radio" name="pfilter" value="thrill" ${parkFilter==='thrill'?'checked':''}><span>${t('filterThrill')}</span></label>
+        <label><input type="radio" name="pfilter" value="family" ${parkFilter==='family'?'checked':''}><span>${t('filterFamily')}</span></label>
+        <label><input type="radio" name="pfilter" value="kids" ${parkFilter==='kids'?'checked':''}><span>${t('filterKids')}</span></label>
+        <label><input type="radio" name="pfilter" value="show" ${parkFilter==='show'?'checked':''}><span>${t('filterShow')}</span></label>
+      </div>
+      <label class="chipbox" style="margin-bottom:8px;display:inline-block">
+        <label><input type="checkbox" id="hide-restricted" ${hideRestricted?'checked':''}><span>${t('hideRestricted')}</span></label>
+      </label>
+    `;
+
+    const prof = activeProfile();
+    let attrsHtml = '';
+    if (park) {
+      let list = ATTRACTIONS.filter(a => a.parkId === park.id);
+      if (parkFilter !== 'all') list = list.filter(a => a.type === parkFilter);
+      if (hideRestricted && prof && prof.heightCm) list = list.filter(a => !(a.heightCm > 0 && a.heightCm > prof.heightCm));
+      list.sort((a, b) => a.priority - b.priority);
+
+      if (!list.length) attrsHtml = `<div class="card muted">${t('noAttrForProfile')}</div>`;
+      else attrsHtml = list.map(a => renderAttrRow(a, prof)).join('');
+    }
+
+    root.innerHTML = `
+      <div class="screen">
+        <div class="stack">
+          ${parkListHtml}
+        </div>
+        ${park ? `
+        <div class="card" style="margin: 14px 0; border-left: 4px solid ${park.color}">
+          <strong>${park.emoji} ${park.name[state.lang]}</strong>
+          <div class="tiny muted">${park.tip[state.lang]}</div>
+          ${gpsInfo}
+        </div>
+        ${filterSeg}
+        <div class="card" style="padding: 0;">${attrsHtml}</div>
+        ` : ''}
+      </div>
+    `;
+
+    $$('[data-park]', root).forEach(el => {
+      el.addEventListener('click', () => {
+        selectedParkId = el.dataset.park;
+        renderParks();
+      });
+    });
+    $$('[name=pfilter]', root).forEach(el => el.addEventListener('change', () => {
+      parkFilter = el.value; renderParks();
+    }));
+    const hr = $('#hide-restricted', root);
+    if (hr) hr.addEventListener('change', () => { hideRestricted = hr.checked; renderParks(); });
+    $$('[data-fav]', root).forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
+      toggleFav(btn.dataset.fav);
+    }));
+    $$('[data-done]', root).forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
+      toggleDone(btn.dataset.done);
+    }));
+    $$('[data-attr-open]', root).forEach(el => el.addEventListener('click', () => {
+      openAttrModal(el.dataset.attrOpen);
+    }));
+  }
+
+  function renderAttrRow(a, prof) {
+    const fav = !!state.favorites[a.id];
+    const done = !!state.done[a.id];
+    const heightOk = !(a.heightCm > 0 && prof && prof.heightCm && prof.heightCm < a.heightCm);
+    const heightBadge = a.heightCm > 0
+      ? `<span class="badge ${heightOk?'':'' }" style="${!heightOk?'background:rgba(248,113,113,0.2);color:#fca5a5;border-color:rgba(248,113,113,0.4)':''}">${a.heightCm}cm${heightOk?'':'⚠️'}</span>`
+      : '';
+    const typeBadge = `<span class="badge ${a.type}">${a.type==='thrill'?'🎢':a.type==='family'?'👨‍👩‍👧':a.type==='kids'?'🧒':a.type==='show'?'🎭':'🎢'}</span>`;
+    const llBadge = a.LL ? `<span class="badge ll">${t('llLabel')}</span>` : '';
+    const prioBadge = a.priority === 1 ? `<span class="badge accent">★ ${t('mustHave')}</span>` : '';
+
+    return `
+      <div class="attr ${done?'done':''}" data-attr-open="${a.id}">
+        <div class="meta">
+          <div class="name">${attrName(a)}</div>
+          <div class="tiny muted">${a.area || ''}</div>
+          <div class="tags">${prioBadge}${typeBadge}${heightBadge}${llBadge}<span class="badge">${a.durationMin}m</span></div>
+        </div>
+        <div class="actions">
+          <button class="star-btn ${fav?'on':''}" data-fav="${a.id}" title="★">${fav?'★':'☆'}</button>
+          <button class="btn small ghost" data-done="${a.id}">${done?t('unmarkDone'):t('markDone')}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function toggleFav(id) {
+    if (state.favorites[id]) delete state.favorites[id];
+    else state.favorites[id] = true;
+    saveState();
+    renderActiveView();
+    toast(state.favorites[id] ? t('favorited') : t('unfavorited'));
+  }
+  function toggleDone(id) {
+    if (state.done[id]) delete state.done[id];
+    else state.done[id] = true;
+    saveState();
+    renderActiveView();
+  }
+
+  function openAttrModal(id) {
+    const a = ATTRACTIONS.find(x => x.id === id);
+    if (!a) return;
+    const prof = activeProfile();
+    const park = PARKS.find(p => p.id === a.parkId);
+    const heightOk = !(a.heightCm > 0 && prof && prof.heightCm && prof.heightCm < a.heightCm);
+    const heightLine = a.heightCm > 0
+      ? `<div class="row"><span>📏 ${a.heightCm} cm</span> ${prof ? (heightOk ? `<span class="badge family">${t('heightOk')}</span>` : `<span class="badge thrill">${t('heightNo')}</span>`) : ''}</div>`
+      : `<div>📏 ${state.lang==='pt'?'Sem restrição de altura':'No height restriction'}</div>`;
+    const mapsUrl = park ? `https://maps.google.com/?q=${park.center.lat},${park.center.lng}` : '#';
+    showModal(`
+      <button class="close" onclick="closeModal()">×</button>
+      <h3>${attrName(a)}</h3>
+      <div class="muted" style="margin-bottom:10px;">${park ? park.emoji + ' ' + park.name[state.lang] : ''} · ${a.area || ''}</div>
+      <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">
+        <span class="badge ${a.type}">${a.type}</span>
+        ${a.LL ? `<span class="badge ll">${t('llLabel')}</span>` : ''}
+        <span class="badge">${a.durationMin} min</span>
+      </div>
+      ${heightLine}
+      <p style="margin-top:12px;">${attrDesc(a)}</p>
+      <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap">
+        <button class="btn ${state.favorites[a.id]?'primary':'ghost'}" onclick="toggleFav('${a.id}')">${state.favorites[a.id]?'★':'☆'} ${t('mustHave')}</button>
+        <button class="btn ghost" onclick="toggleDone('${a.id}')">${state.done[a.id]?t('unmarkDone'):t('markDone')}</button>
+        <a class="btn ghost" href="${mapsUrl}" target="_blank" rel="noopener">📍 ${t('openIn')} ${t('mapsApp')}</a>
+      </div>
+    `);
+  }
+  // expose for inline
+  window.toggleFav = toggleFav;
+  window.toggleDone = toggleDone;
+  window.closeModal = closeModal;
+
+  /* ==================== VIEW: ITINERARY ==================== */
+  function renderItinerary() {
+    const root = $('#view-itin');
+    const dates = dateRange(state.trip.arrive, state.trip.depart);
+    if (!dates.length) {
+      root.innerHTML = `<div class="screen"><div class="card">${t('noItin')}</div></div>`;
+      return;
+    }
+
+    const pickedParks = PARKS.filter(p => state.parks.includes(p.id));
+    const dayBlocks = dates.map((iso, idx) => {
+      const plan = state.itinerary[idx] || {};
+      const p = plan.parkId ? PARKS.find(x => x.id === plan.parkId) : null;
+      const slots = (plan.slots || []).map(s => {
+        const a = ATTRACTIONS.find(x => x.id === s.attractionId);
+        const park = a ? PARKS.find(x => x.id === a.parkId) : null;
+        return `<div class="time-slot">
+          <div class="t">${s.time || '--:--'}</div>
+          <div class="activity">
+            <strong>${a ? attrName(a) : (s.label || '')}</strong>
+            <div class="sub">${a ? (park ? park.emoji + ' ' : '') + (a.area || '') : ''}</div>
+          </div>
+        </div>`;
+      }).join('') || `<div class="muted tiny">${t('freeDay')}</div>`;
+
+      const parkOptions = `
+        <option value="">— ${t('dayOff')} —</option>
+        ${pickedParks.map(px => `<option value="${px.id}" ${plan.parkId===px.id?'selected':''}>${px.emoji} ${px.name[state.lang]}</option>`).join('')}
+      `;
+
+      return `
+        <div class="day-block">
+          <div class="day-head">
+            <div><strong>${t('day')} ${idx + 1}</strong> · ${fmtDate(iso)}</div>
+            <select class="select" data-dayselect="${idx}" style="max-width:200px;background:var(--surface-2);">${parkOptions}</select>
+          </div>
+          ${p ? `<div class="tiny muted" style="margin:4px 0;">${p.tip[state.lang]}</div>` : ''}
+          ${slots}
+        </div>
+      `;
+    }).join('');
+
+    root.innerHTML = `
+      <div class="screen">
+        <div class="row between" style="margin-bottom:10px">
+          <div class="muted tiny">${t('pickParkPerDay')}</div>
+          <button class="btn small primary" id="btn-autogen">🪄 ${t('autoSchedule')}</button>
+        </div>
+        ${dayBlocks}
+      </div>
+    `;
+
+    $$('[data-dayselect]', root).forEach(sel => {
+      sel.addEventListener('change', () => {
+        const idx = Number(sel.dataset.dayselect);
+        state.itinerary[idx] = state.itinerary[idx] || {};
+        state.itinerary[idx].parkId = sel.value || null;
+        if (!sel.value) state.itinerary[idx].slots = [];
+        saveState();
+        renderItinerary();
+      });
+    });
+
+    $('#btn-autogen').addEventListener('click', () => {
+      generateItinerary();
+      toast(t('generateTitle'));
+      renderItinerary();
+    });
+  }
+
+  function generateItinerary() {
+    const dates = dateRange(state.trip.arrive, state.trip.depart);
+    const pickedParks = state.parks.slice();
+    const favs = Object.keys(state.favorites);
+    const favAttrs = favs.map(id => ATTRACTIONS.find(a => a.id === id)).filter(Boolean);
+
+    // Group favorites by park
+    const byPark = {};
+    favAttrs.forEach(a => {
+      (byPark[a.parkId] = byPark[a.parkId] || []).push(a);
+    });
+
+    // Map: one park per day (cyclic through picked)
+    // Prioritize parks with more favs first
+    const parkOrder = [...pickedParks].sort((a, b) => (byPark[b] || []).length - (byPark[a] || []).length);
+    const parkDaysCount = Math.min(state.trip.parkDays || dates.length, dates.length);
+
+    state.itinerary = {};
+
+    let parkIdx = 0;
+    for (let d = 0; d < dates.length; d++) {
+      // Skip arrival/departure day? Simple rule: if dates.length > parkDays, leave first day as rest
+      if (dates.length > parkDaysCount && d === 0) {
+        state.itinerary[d] = { parkId: null, slots: [{ time: '—', label: t('freeDay') }] };
+        continue;
+      }
+      const pId = parkOrder[parkIdx % parkOrder.length];
+      parkIdx++;
+      const park = PARKS.find(p => p.id === pId);
+      if (!park) continue;
+      const list = (byPark[pId] || []).slice().sort((a, b) => a.priority - b.priority);
+      // distribute times: 09:00, 10:00, 11:30, 13:00 lunch, 14:30, 16:00, 17:30, 20:00 fireworks
+      const schedule = [];
+      let h = park.openHour;
+      const bag = list.slice(0, 8); // cap
+      bag.forEach((a, i) => {
+        let time;
+        if (i === 0) time = `${pad(h)}:00`;
+        else if (i === 1) time = `${pad(h)}:45`;
+        else if (i === 2) time = `${pad(h + 1)}:30`;
+        else if (i === 3) time = `${pad(12)}:30 🍔`; // lunch break surrogate
+        else if (i === 4) time = `${pad(14)}:00`;
+        else if (i === 5) time = `${pad(15)}:30`;
+        else if (i === 6) time = `${pad(17)}:00`;
+        else time = `${pad(park.closeHour - 2)}:00`;
+        schedule.push({ attractionId: a.id, time });
+      });
+      // add nighttime show if available
+      const night = ATTRACTIONS.find(x => x.parkId === pId && x.type === 'show' && x.priority === 1 && /fireworks|fantasmic|luminous|luminous/i.test(x.name.en));
+      if (night) {
+        schedule.push({ attractionId: night.id, time: `${pad(park.closeHour - 1)}:00 ✨` });
+      }
+      state.itinerary[d] = { parkId: pId, slots: schedule };
+    }
+    saveState();
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  /* ==================== VIEW: DINING ==================== */
+  let dineFilter = 'all';
+  function renderDining() {
+    const root = $('#view-dine');
+    const seg = `
+      <div class="seg" style="margin: 6px 0 14px;">
+        <label><input type="radio" name="dfilter" value="all" ${dineFilter==='all'?'checked':''}><span>${t('filterAll')}</span></label>
+        <label><input type="radio" name="dfilter" value="character" ${dineFilter==='character'?'checked':''}><span>${t('dineCharacter')}</span></label>
+        <label><input type="radio" name="dfilter" value="table" ${dineFilter==='table'?'checked':''}><span>${t('dineTableLab')}</span></label>
+        <label><input type="radio" name="dfilter" value="quick" ${dineFilter==='quick'?'checked':''}><span>${t('dineQuickLab')}</span></label>
+      </div>
+    `;
+    let list = DINING;
+    if (dineFilter !== 'all') list = list.filter(d => d.type === dineFilter);
+
+    const items = list.map(d => {
+      const park = PARKS.find(p => p.id === d.parkId);
+      const icon = d.type === 'character' ? '🐭' : d.type === 'table' ? '🍽️' : '🍔';
+      return `<div class="card" style="margin-bottom:10px;">
+        <div class="row between">
+          <div>
+            <strong>${icon} ${d.name}</strong>
+            <div class="tiny muted">${d.park} · ${d.price}</div>
+          </div>
+          <span class="badge ${d.type==='character'?'accent':''}">${d.type}</span>
+        </div>
+        <div class="muted" style="margin-top:6px;">${d.note[state.lang] || d.note.pt}</div>
+      </div>`;
+    }).join('');
+
+    root.innerHTML = `
+      <div class="screen">
+        <div class="muted tiny">${t('reserveTip')}</div>
+        ${seg}
+        ${items}
+      </div>
+    `;
+    $$('[name=dfilter]', root).forEach(el => el.addEventListener('change', () => {
+      dineFilter = el.value; renderDining();
+    }));
+  }
+
+  /* ==================== VIEW: SETTINGS ==================== */
+  function renderSettings() {
+    const root = $('#view-settings');
+    root.innerHTML = `
+      <div class="screen">
+        <div class="card">
+          <strong>${t('language')}</strong>
+          <div class="seg" style="margin-top:8px;">
+            <label><input type="radio" name="setlang" value="pt" ${state.lang==='pt'?'checked':''}><span>🇧🇷 Português</span></label>
+            <label><input type="radio" name="setlang" value="en" ${state.lang==='en'?'checked':''}><span>🇺🇸 English</span></label>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <strong>${t('editProfile')}</strong>
+          <div class="stack" style="margin-top:8px;">
+            ${state.profiles.map(p => `
+              <button class="profile-pill" data-edit-profile="${p.id}" style="justify-content:space-between; width:100%;">
+                <span>${p.age<12?'🧒':'🧑'} ${p.name || '—'}</span>
+                <span class="tiny muted">${p.heightCm?p.heightCm+'cm · ':''}${p.age}y · ${t('clickToEdit')}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <strong>📱 PWA</strong>
+          <div class="muted" style="margin-top:6px;">${t('pwaInstallHint')}</div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <strong>⚠️ ${t('resetAll')}</strong>
+          <button class="btn ghost block" id="btn-reset" style="margin-top:10px;border-color:var(--danger);color:var(--danger)">${t('resetAll')}</button>
+        </div>
+
+        <div class="center" style="margin-top:24px;">
+          <div class="otp-mark" style="justify-content:center;">
+            <span class="otp-logo">OTP</span>
+            <span style="font-weight:800;">Orlando Trip Planner</span>
+          </div>
+          <div class="tiny muted" style="margin-top:8px;">v1.0 · ${state.lang==='pt'?'Feito com 💜 pra famílias brasileiras':'Made with 💜 for traveling families'}</div>
+        </div>
+      </div>
+    `;
+
+    $$('[name=setlang]', root).forEach(el => el.addEventListener('change', () => {
+      state.lang = el.value; saveState(); translate(); renderActiveView(); refreshHeader();
+    }));
+    $$('[data-edit-profile]', root).forEach(btn => btn.addEventListener('click', () => {
+      openProfileDetail(btn.dataset.editProfile);
+    }));
+    $('#btn-reset').addEventListener('click', () => {
+      if (confirm(t('confirmReset'))) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    });
+  }
+
+  function openProfileDetail(id) {
+    const p = state.profiles.find(x => x.id === id);
+    if (!p) return;
+    showModal(`
+      <button class="close" onclick="closeModal()">×</button>
+      <h3>${p.age<12?'🧒':'🧑'} ${t('profileName')}</h3>
+      <div class="stack" style="margin-top:10px">
+        <label class="field"><span class="lab">${t('name')}</span>
+          <input class="input" id="pe-name" value="${p.name || ''}" />
+        </label>
+        <div class="row" style="gap:10px">
+          <label class="field" style="flex:1"><span class="lab">${t('age')}</span>
+            <input class="input" id="pe-age" type="number" value="${p.age}" />
+          </label>
+          <label class="field" style="flex:1"><span class="lab">${t('heightCm')}</span>
+            <input class="input" id="pe-h" type="number" value="${p.heightCm || ''}" />
+          </label>
+        </div>
+        <div class="chipbox">
+          <label><input type="checkbox" id="pe-t" ${p.prefs.thrill?'checked':''}><span>🎢 ${t('prefIntense')}</span></label>
+          <label><input type="checkbox" id="pe-f" ${p.prefs.family?'checked':''}><span>👨‍👩‍👧 ${t('prefFamily')}</span></label>
+          <label><input type="checkbox" id="pe-s" ${p.prefs.show?'checked':''}><span>🎭 ${t('prefShow')}</span></label>
+          <label><input type="checkbox" id="pe-c" ${p.prefs.character?'checked':''}><span>🐭 ${t('prefCharacter')}</span></label>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn primary block" id="pe-save">${t('save')}</button>
+          <button class="btn ghost" id="pe-del" style="color:var(--danger);border-color:var(--danger)">${t('deleteProfile')}</button>
+        </div>
+      </div>
+    `);
+    $('#pe-save').addEventListener('click', () => {
+      p.name = $('#pe-name').value.trim() || p.name;
+      p.age = Number($('#pe-age').value) || p.age;
+      p.heightCm = Number($('#pe-h').value) || null;
+      p.prefs.thrill = $('#pe-t').checked;
+      p.prefs.family = $('#pe-f').checked;
+      p.prefs.show = $('#pe-s').checked;
+      p.prefs.character = $('#pe-c').checked;
+      saveState();
+      closeModal();
+      refreshHeader();
+      renderActiveView();
+    });
+    $('#pe-del').addEventListener('click', () => {
+      if (state.profiles.length <= 1) { toast('🙅'); return; }
+      state.profiles = state.profiles.filter(x => x.id !== id);
+      if (state.activeProfileId === id) state.activeProfileId = state.profiles[0].id;
+      saveState();
+      closeModal();
+      refreshHeader();
+      renderActiveView();
+    });
+  }
+
+  function openProfileEditor() {
+    selectTab('settings');
+  }
+
+  function openProfileSwitcher() {
+    const items = state.profiles.map(p => `
+      <button class="btn ${p.id===state.activeProfileId?'primary':'ghost'} block" data-pick="${p.id}" style="margin-bottom:8px;text-align:left;justify-content:flex-start">
+        ${p.age<12?'🧒':'🧑'} ${p.name || '—'} <span class="tiny muted" style="margin-left:auto">${p.heightCm?p.heightCm+'cm':''}</span>
+      </button>
+    `).join('');
+    showModal(`
+      <button class="close" onclick="closeModal()">×</button>
+      <h3>${t('switchProfile')}</h3>
+      ${items}
+      <button class="btn ghost block" id="pw-edit" style="margin-top:8px">⚙️ ${t('editProfile')}</button>
+    `);
+    $$('[data-pick]').forEach(b => b.addEventListener('click', () => {
+      state.activeProfileId = b.dataset.pick;
+      saveState();
+      refreshHeader();
+      renderActiveView();
+      closeModal();
+    }));
+    $('#pw-edit').addEventListener('click', () => { closeModal(); selectTab('settings'); });
+  }
+
+  /* ==================== MODAL ==================== */
+  function showModal(html) {
+    const root = $('#modal-root');
+    root.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;
+  }
+  function closeModal() {
+    $('#modal-root').innerHTML = '';
+  }
+
+  /* ============================================================
+     INIT
+     ============================================================ */
+  function init() {
+    setTimeout(() => { $('#splash').style.display = 'none'; }, 500);
+    if (state.onboardingDone) {
+      $('#onboarding').classList.add('hidden');
+      $('#app').style.display = 'block';
+      setupApp();
+    } else {
+      $('#app').style.display = 'none';
+      $('#onboarding').classList.remove('hidden');
+      setupOnboarding();
+    }
+    translate();
+
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(err => console.warn('sw reg fail', err));
+    }
+  }
+  document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
