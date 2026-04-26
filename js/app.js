@@ -18,6 +18,11 @@ function showStep(idx) {
     const pct = Math.round(((idx) / (ONBOARDING_STEPS.length - 1)) * 100);
     prog.style.width = pct + '%';
   }
+  // Re-render profiles when reaching profiles step so changes to group size are reflected
+  if (ONBOARDING_STEPS[idx] === 'step-profiles' && typeof renderProfiles === 'function') {
+    ensureProfilesMatch();
+    renderProfiles();
+  }
 }
 
 function nextStep() {
@@ -365,7 +370,7 @@ function init() {
     if (app) app.classList.add('hidden');
     // Render dynamic content for onboarding
     renderParksPick();
-    renderProfiles();
+    ensureProfilesMatch(); renderProfiles();
     renderInstallStep();
     setupOnboardingEvents();
     showStep(0);
