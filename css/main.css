@@ -238,7 +238,7 @@ nav.tabs button svg{width:22px;height:22px}
 
 /* GPS bar */
 .gps-bar{position:sticky;top:var(--header-height);z-index:9;padding:10px 18px;background:linear-gradient(to right,rgba(40,46,96,.85),rgba(28,34,72,.78));backdrop-filter:blur(14px);border-bottom:1px solid var(--glass-border);font-size:12px;color:var(--text-dim);font-weight:700;display:none;align-items:center;justify-content:space-between;max-width:var(--container);margin:0 auto;gap:12px}
-.gps-bar.on{color:#6ee7b7display:flex}
+.gps-bar.on{color:#6ee7b7;display:flex}
 
 /* Empty state */
 .empty{text-align:center;padding:40px 20px;color:var(--text-mute)}
