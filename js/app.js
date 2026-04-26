@@ -10,7 +10,10 @@ let currentStep = 0;
 function showStep(idx) {
   ONBOARDING_STEPS.forEach((id, i) => {
     const el = document.getElementById(id);
-    if (el) el.style.display = i === idx ? '' : 'none';
+    if (!el) return;
+    // toggle .hidden: remove no step ativo, add nos outros (display:none!important)
+    el.classList.toggle('hidden', i !== idx);
+    el.style.display = ''; // limpa inline style residual
   });
   currentStep = idx;
   const prog = document.getElementById('ob-progress');
@@ -84,6 +87,9 @@ function setupOnboardingEvents() {
       document.querySelectorAll('[data-setlang]').forEach(b => {
         b.className = b.dataset.setlang === state.lang ? 'btn primary' : 'btn ghost';
       });
+      // iOS Safari: backdrop-filter repaint glitch - re-garante step visivel
+      const activeStepEl = document.getElementById(ONBOARDING_STEPS[currentStep]);
+      if (activeStepEl) activeStepEl.classList.remove('hidden');
       // Refresh onboarding i18n elements
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const k = el.dataset.i18n;
@@ -194,7 +200,7 @@ function finishOnboarding() {
   const ob = document.getElementById('onboarding');
   const app = document.getElementById('app');
   if (ob) ob.classList.add('hidden');
-  if (app) app.classList.remove('hidden');
+  if (app) { app.classList.remove('hidden'); app.style.display = 'block'; }
   setupApp();
   selectTab('home');
 }
@@ -360,7 +366,7 @@ function init() {
     const ob = document.getElementById('onboarding');
     const app = document.getElementById('app');
     if (ob) ob.classList.add('hidden');
-    if (app) app.classList.remove('hidden');
+    if (app) { app.classList.remove('hidden'); app.style.display = 'block'; }
     setupApp();
     selectTab('home');
   } else {
