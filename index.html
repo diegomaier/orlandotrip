@@ -209,7 +209,7 @@
   </header>
 
   <!-- GPS bar -->
-  <div id="gps-bar" class="gps-bar">
+  <div id="gps-bar" class="gps-bar" style="display:none;">
     <span id="gps-text" style="flex:1;">📍 Localizando...</span>
     <button id="btn-gps-toggle" class="btn small ghost" data-action="toggle-gps">
       <span>Desativar</span>
@@ -225,11 +225,11 @@
 
   <!-- Bottom tab bar -->
   <nav class="tabs">
-    <button data-tab="home">🏠<span>Início</span></button>
-    <button data-tab="parks">🗺️<span>Parques</span></button>
-    <button data-tab="itin">📋<span>Roteiro</span></button>
-    <button data-tab="dine">🍽️<span>Refeições</span></button>
-    <button data-tab="settings">⚙️<span>Config</span></button>
+    <button data-tab="home">🏠<span data-t="tabHome">Início</span></button>
+    <button data-tab="parks">🗺️<span data-t="tabParks">Parques</span></button>
+    <button data-tab="itin">📋<span data-t="tabItin">Roteiro</span></button>
+    <button data-tab="dine">🍽️<span data-t="tabDine">Comer</span></button>
+    <button data-tab="settings">⚙️<span data-t="tabSettings">Config</span></button>
   </nav>
 
   <!-- FAB: generate itinerary -->
@@ -237,6 +237,8 @@
 
 </div><!-- /#app -->
 
+
+<div id="toast" class="toast" role="alert" aria-live="polite"></div>
 
 <!-- Modal root -->
 <div id="modal-root"></div>

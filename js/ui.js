@@ -763,7 +763,7 @@ function translate() {
 
 /* ==================== ONBOARDING RENDERING ==================== */
 function renderProfiles() {
-  const root = $('#profiles-container');
+  const root = $('#profiles-list');
   if (!root) return;
   root.innerHTML = '';
   state.profiles.forEach((p, idx) => {

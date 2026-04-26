@@ -75,7 +75,11 @@ function setupOnboardingEvents() {
     btn.addEventListener('click', () => {
       state.lang = btn.dataset.setlang;
       saveState();
-      // Refresh active step label
+      // Update active button visual state
+      document.querySelectorAll('[data-setlang]').forEach(b => {
+        b.className = b.dataset.setlang === state.lang ? 'btn primary' : 'btn ghost';
+      });
+      // Refresh onboarding i18n elements
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const k = el.dataset.i18n;
         if (I18N[state.lang] && I18N[state.lang][k]) el.textContent = I18N[state.lang][k];

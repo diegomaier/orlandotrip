@@ -298,3 +298,29 @@ nav.tabs button svg{width:22px;height:22px}
 .fab:active{transform:scale(.92)}
 .dot{width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));box-shadow:0 0 8px rgba(167,139,250,.7);display:inline-block;vertical-align:middle}
 .hidden{display:none!important}
+
+/* ── Toast notifications ─────────────────── */
+.toast {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #2a1f6e;
+  color: #f0eeff;
+  padding: 10px 22px;
+  border-radius: 20px;
+  font-size: .9rem;
+  font-weight: 600;
+  box-shadow: 0 4px 24px rgba(0,0,0,.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+  z-index: 9999;
+  white-space: nowrap;
+  max-width: 90vw;
+  text-align: center;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
