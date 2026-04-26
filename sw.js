@@ -1,5 +1,5 @@
 // Service Worker - Orlando Trip Planner (OTP) v4
-const CACHE_VERSION = 'otp-v6';
+const CACHE_VERSION = 'otp-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
